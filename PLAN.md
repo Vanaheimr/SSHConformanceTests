@@ -272,10 +272,13 @@ fail without the fix and a control proving the permitted case still works.
   DuplicatePolicy:)`); every decision raises `OnDuplicateConnection`. Hermetic in
   `SshMessageDuplicateConnectionTests`; against AsyncSSH's client in `AsyncSshMessagingInteropTests`
   (§0.6), which answers the probe as any PING. Not in it: continuity tokens (R4), the takeover budget
-  (R5), the client's back-off after `4000` (R3). *For WWCP_Core:* its `WWCPSshServer` must pass
-  `Identity: networkingNodeId`, or a local controller's second node on one login is refused. The probe
-  counts what was read, so a handler that holds the reading makes a live connection look dead - the
-  open handler question of §0.6.
+  (R5), the client's back-off after `4000` (R3). *In WWCP_Core* (`c334f837`, WWCP_Core #7 and #8):
+  `WWCPSshServer` names as the identity the pair of who signed in and the networking node it connects
+  as, e.g. `["lc-1","cs001"]` - neither alone. The login alone would refuse a local controller's second
+  station under its one login, the networking node alone a station's direct connection beside a local
+  controller connected for it (R6's acceptance, met without `Parallel`). What the probe guards against
+  is the same credentials in the same role. The probe counts what was read, so a handler that holds the
+  reading makes a live connection look dead - the open handler question of §0.6.
 - ✅ **Anything but HELLO first is `hello-expected`, a TEXT as well** (Hermod `3beb71e6`, 2026-11-28): the
   README says so, and the server did it for a PING only. Its first read takes no payload of a message,
   so a TEXT or BINARY first failed that read on its length and was refused as `invalid-hello`. Found by
@@ -908,8 +911,10 @@ the work since has added four more.
   What is missing is the layer above, which belongs to neither client: the channel session itself -
   lifecycle, reconnect per class, the strategies of the whitepaper's §4.8, budgets - as work packages
   B1-B3 of its plan, with SSH as a binding beside HTTP/1.x; and on the server, more than one
-  connection of one station identity, which WWCP's "newest wins" forbids today (W-1).
-  `SshMessageServer` allows it since R7 (§0.2): `Parallel` up to `MaxPerIdentity`, chosen per HELLO.
+  connection of one station identity, which WWCP's WebSocket server forbids today by "newest wins"
+  (W-1; its policies are R2). Over SSH it is there since R7 (§0.2): a station's connections in
+  different roles are different identities, and `Parallel` up to `MaxPerIdentity` serves several of
+  one, chosen per HELLO.
 
 ---
 
