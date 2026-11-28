@@ -849,8 +849,9 @@ the work since has added four more.
     it has to compare them as DNS does, without regard to case. Told to the EVChargingTestEnvironment
     (OCTAL) session (2026-11-28): its CSMS finds the station all the same - WWCP_OCPP's
     `NetworkingNode_Id` compares without regard to case -, only the log and the permission scope
-    ("destination:cp001") carry the lower case. Open ⬜: a note in Hermod's `SshDestinationFactory` docs,
-    "compare names without regard to case; OpenSSH lowercases the -J host".
+    ("destination:cp001") carry the lower case. ✅ Said in Hermod's `SshDestinationFactory` docs and
+    SSH README (Hermod#368, `1a40a3cc`): compare names without regard to case; OpenSSH lowercases the
+    `-J` host.
 
 - ✅ **The message protocol against an implementation that is not ours.** `SshMessageServer` and
   `SshMessageClient` (§0.2) were tested hermetically only, our code on both ends - the blind spot this
