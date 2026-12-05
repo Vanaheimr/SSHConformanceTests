@@ -272,13 +272,29 @@ fail without the fix and a control proving the permitted case still works.
   DuplicatePolicy:)`); every decision raises `OnDuplicateConnection`. Hermetic in
   `SshMessageDuplicateConnectionTests`; against AsyncSSH's client in `AsyncSshMessagingInteropTests`
   (§0.6), which answers the probe as any PING. Not in it: continuity tokens (R4), the takeover budget
-  (R5), the client's back-off after `4000` (R3). *In WWCP_Core* (`c334f837`, WWCP_Core #7 and #8):
+  (R5); the client's side (R3) is the next entry. *In WWCP_Core* (`c334f837`, WWCP_Core #7 and #8):
   `WWCPSshServer` names as the identity the pair of who signed in and the networking node it connects
   as, e.g. `["lc-1","cs001"]` - neither alone. The login alone would refuse a local controller's second
   station under its one login, the networking node alone a station's direct connection beside a local
   controller connected for it (R6's acceptance, met without `Parallel`). What the probe guards against
   is the same credentials in the same role. The probe counts what was read, so a handler that holds the
   reading makes a live connection look dead - the open handler question of §0.6.
+- ✅ **The client acts on what the server says of a second connection** (Hermod `97fca938`, Hermod
+  #381, 2026-12-05; EVQI Transport R3, its section 12.6). With a reconnect policy, `SshMessageClient`
+  stays away for the policy's `SupersededBackOff` (5 min, jitter on top) after CLOSE `4000`, where it
+  came back within a second and two clients of one identity under `Replace` took each other's place
+  for as long as both ran. After REFUSED `connection-exists` it waits for the `retryAfter` through
+  `DelayForAttempt(Attempt, RetryAfter)`, as the WebSocket client does: capped at `MaxRetryAfter`
+  (5 min), jitter on top. After `4001` it reconnects as after any loss. Each is raised as
+  `OnDuplicateSignal`, with `DuplicateRefusalsInARow`, and logged as a warning. Hermetic in
+  `SshMessageClientDuplicateSignalTests`. The two fuzz tests that measure `GC.GetTotalAllocatedBytes`
+  run `[NonParallelizable]` since: the new fixture's reconnects beside them counted as their
+  allocations. *In WWCP_Core* (`02b4090e`, WWCP_Core #10): `WWCPSshClient.OnDuplicateSignal`, also for
+  the refusals of its own attempts before a first connection. *In WWCP_OCPP* (`9b862246`, WWCP_OCPP
+  #25): the OCPP 2.1 charging station sends the security events `ConnectionSuperseded` and
+  `DuplicateIdentity` (third refusal in a row) over SSH as over WebSockets, and
+  `AttachOCPPSshSubsystem(SshMessageServerOptions)` gives a CSMS's SSH subsystem its own duplicate
+  policy.
 - ✅ **Anything but HELLO first is `hello-expected`, a TEXT as well** (Hermod `3beb71e6`, 2026-11-28): the
   README says so, and the server did it for a PING only. Its first read takes no payload of a message,
   so a TEXT or BINARY first failed that read on its length and was refused as `invalid-hello`. Found by
