@@ -930,9 +930,23 @@ the work since has added four more.
     §9.2 (`ChannelSessionLimits.Station`), and `IdleTimeout` / `MaxLifetime` per channel.
 
   Hermetic in `HermodTests/Channels/` and, over SSH, in `SshChannelHelloTests` and
-  `SshChannelBindingTests` (loopback against our own server). Not yet: the channel HELLO against a
-  peer other than our own; the measurement of how the channel multiplexer orders several channels on
-  one connection, which is what is left of H-11; WWCP using the session.
+  `SshChannelBindingTests` (loopback against our own server).
+
+  **Measured** (H-11, Hermod #425, `3fde328d`). The multiplexer has no priorities: the channels of a
+  connection take turns at its send lock, one packet of at most 32 KiB each. A realtime message on
+  the shared connection waits behind the bulk data in the socket buffers, and behind every lost
+  segment of it. `SshChannelShapeLatencyTests` measures this over `TcpLinkEmulator`, a link emulated
+  in the process: 10 Mbit/s, 25 ms one way, a 50 ms drop-tail queue, Reno congestion windows. At
+  1 % loss the realtime messages take 34 ms (median) on a connection of their own and 569 ms on the
+  shared one; at 0 % loss 83 ms and 249 ms. That test is B4's acceptance, and the whitepaper's
+  §4.9 has the whole table.
+
+  Not yet:
+  - the channel HELLO against a peer other than our own;
+  - the measurement over a real lossy network;
+  - `Realtime` on a connection of its own by default (`DefaultShapeOf` gives one only to
+    `Privileged`), which the measurement speaks for;
+  - WWCP using the session.
 
 ---
 
