@@ -906,31 +906,33 @@ the work since has added four more.
   way SSH.NET is, on a developer box and on the hosted runner alike, with no WSL. Which tier 3 peers
   matter is still open decision 6 (§13); this one has become cheap.
 
-- ⬜ **SSH as a binding of EVQI's channel sessions** - parallel connections, kept alive and reconnected,
-  are one of EVQI Transport's core concepts, not an option. The whitepaper (`EVQITransport/README.md`
-  in OpenChargingTechnology/Whitepapers) has worked them out for WebSockets: an `IChannelSession` of
-  named `IChannel`s in four classes - Control, Realtime, Bulk, Privileged - over HTTP/1.x (a TCP
-  connection per channel), HTTP/2 or HTTP/3 (streams of one connection per certificate domain), with
-  a reconnect policy per class (§4, §8). SSH appeared there only as an `ssh://` endpoint; it is
-  written in as a fourth binding now. What Hermod already has for it:
-  - `IMessageConnection` is the type a WebSocket and an SSH message channel share (`Transport` says
-    which), so a channel session can sit on either without knowing.
-  - `SshMessageClient` connects both ways the whitepaper's bindings do: over a connection of its own,
-    which makes a TCP connection per channel as HTTP/1.x does, or as one more channel of an
-    `SshSharedConnection`, which makes streams of one connection that a lost segment stalls together
-    as HTTP/2 does. Either way with the `WebSocketClientReconnectPolicy` the WebSocket client uses.
-  - The HELLO carries properties of the client's choosing (`HelloProperties`): the place for the
-    session token that the `EVQI-Session` header carries on a WebSocket.
-  - Privileges bound to the connection hold as for HTTP/2: SSH authenticates once per connection,
-    so a privileged channel needs a connection of its own with its own key or certificate.
+- ✅ **SSH as a binding of EVQI's channel sessions** (Hermod `7ee4396e`, Hermod #406, #412, #415 and
+  #419, 2026-12-06; EVQI Transport work packages B1-B4) - parallel connections, kept alive and
+  reconnected, are one of EVQI Transport's core concepts, not an option. The whitepaper
+  (`EVQITransport/README.md` in OpenChargingTechnology/Whitepapers) has an `IChannelSession` of named
+  `IChannel`s in four classes - Control, Realtime, Bulk, Privileged - over HTTP/1.x (a TCP connection
+  per channel), HTTP/2 or HTTP/3 (streams of one connection per certificate domain), and over SSH as a
+  fourth binding (its §4.9). Hermod has the session and two of the bindings now:
+  - `ChannelSession` (#406, in `Hermod/Channels/`) over any `IChannelBinding`: a control channel the
+    session lives and dies with, further channels with the token of the negotiation, and the control
+    channel coming back as a `WebSocketClientReconnectPolicy` says.
+  - `SshChannelBinding` (#412, the whitepaper's gap H-11): every channel is an `SshMessageClient` on
+    the subsystem, on the `SshSharedConnection` of its login or on a connection of its own (`ShapeOf`;
+    by default `Privileged` alone and every other class shared). A further channel's HELLO carries
+    `evqiChannel` `{name, class, repr}`, `evqiSession` and, for a privileged one, `evqiTicket`
+    (`HelloProperties`). `SshMessageServer` keeps further channels on books of their own, under
+    identity and name: a further channel is no second connection of the control channel, while a
+    second `logs` is refused as a second control channel is.
+  - `WebSocketChannelBinding` (#415) is the HTTP/1.x binding beside it, with the `EVQI-*` headers;
+    `ChannelWire` holds what both share.
+  - The session's policy (#419): lost channels are reopened per class (`Realtime` after a random
+    0-5 s, `Bulk` only with pending work, `Privileged` never), the station limits of the whitepaper's
+    §9.2 (`ChannelSessionLimits.Station`), and `IdleTimeout` / `MaxLifetime` per channel.
 
-  What is missing is the layer above, which belongs to neither client: the channel session itself -
-  lifecycle, reconnect per class, the strategies of the whitepaper's §4.8, budgets - as work packages
-  B1-B3 of its plan, with SSH as a binding beside HTTP/1.x; and on the server, more than one
-  connection of one station identity, which WWCP's WebSocket server forbids today by "newest wins"
-  (W-1; its policies are R2). Over SSH it is there since R7 (§0.2): a station's connections in
-  different roles are different identities, and `Parallel` up to `MaxPerIdentity` serves several of
-  one, chosen per HELLO.
+  Hermetic in `HermodTests/Channels/` and, over SSH, in `SshChannelHelloTests` and
+  `SshChannelBindingTests` (loopback against our own server). Not yet: the channel HELLO against a
+  peer other than our own; the measurement of how the channel multiplexer orders several channels on
+  one connection, which is what is left of H-11; WWCP using the session.
 
 ---
 
