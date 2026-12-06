@@ -906,9 +906,9 @@ the work since has added four more.
   way SSH.NET is, on a developer box and on the hosted runner alike, with no WSL. Which tier 3 peers
   matter is still open decision 6 (§13); this one has become cheap.
 
-- ✅ **SSH as a binding of EVQI's channel sessions** (Hermod `7ee4396e`, Hermod #406, #412, #415 and
-  #419, 2026-12-06; EVQI Transport work packages B1-B4) - parallel connections, kept alive and
-  reconnected, are one of EVQI Transport's core concepts, not an option. The whitepaper
+- ✅ **SSH as a binding of EVQI's channel sessions** (Hermod `7ee4396e`, Hermod #406, #412, #415,
+  #419 and #428, 2026-12-06; EVQI Transport work packages B1-B4) - parallel connections, kept alive
+  and reconnected, are one of EVQI Transport's core concepts, not an option. The whitepaper
   (`EVQITransport/README.md` in OpenChargingTechnology/Whitepapers) has an `IChannelSession` of named
   `IChannel`s in four classes - Control, Realtime, Bulk, Privileged - over HTTP/1.x (a TCP connection
   per channel), HTTP/2 or HTTP/3 (streams of one connection per certificate domain), and over SSH as a
@@ -918,11 +918,11 @@ the work since has added four more.
     channel coming back as a `WebSocketClientReconnectPolicy` says.
   - `SshChannelBinding` (#412, the whitepaper's gap H-11): every channel is an `SshMessageClient` on
     the subsystem, on the `SshSharedConnection` of its login or on a connection of its own (`ShapeOf`;
-    by default `Privileged` alone and every other class shared). A further channel's HELLO carries
-    `evqiChannel` `{name, class, repr}`, `evqiSession` and, for a privileged one, `evqiTicket`
-    (`HelloProperties`). `SshMessageServer` keeps further channels on books of their own, under
-    identity and name: a further channel is no second connection of the control channel, while a
-    second `logs` is refused as a second control channel is.
+    by default `Realtime` and `Privileged` on their own, `Control` and `Bulk` shared). A further
+    channel's HELLO carries `evqiChannel` `{name, class, repr}`, `evqiSession` and, for a privileged
+    one, `evqiTicket` (`HelloProperties`). `SshMessageServer` keeps further channels on books of
+    their own, under identity and name: a further channel is no second connection of the control
+    channel, while a second `logs` is refused as a second control channel is.
   - `WebSocketChannelBinding` (#415) is the HTTP/1.x binding beside it, with the `EVQI-*` headers;
     `ChannelWire` holds what both share.
   - The session's policy (#419): lost channels are reopened per class (`Realtime` after a random
@@ -939,13 +939,12 @@ the work since has added four more.
   in the process: 10 Mbit/s, 25 ms one way, a 50 ms drop-tail queue, Reno congestion windows. At
   1 % loss the realtime messages take 34 ms (median) on a connection of their own and 569 ms on the
   shared one; at 0 % loss 83 ms and 249 ms. That test is B4's acceptance, and the whitepaper's
-  §4.9 has the whole table.
+  §4.9 has the whole table. As it says, `Realtime` goes on a connection of its own by default since
+  #428 (`7afd9984`), which decides the whitepaper's question 29.
 
   Not yet:
   - the channel HELLO against a peer other than our own;
   - the measurement over a real lossy network;
-  - `Realtime` on a connection of its own by default (`DefaultShapeOf` gives one only to
-    `Privileged`), which the measurement speaks for;
   - WWCP using the session.
 
 ---
