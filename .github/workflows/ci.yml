@@ -84,10 +84,15 @@ jobs:
       # repository has not hit it yet; it runs the same git against the same host. HTTP/1.1
       # takes the framing layer out of the picture. --system, so it holds for every git call
       # in the job, whatever HOME or repository config actions/checkout sets up for its own.
+      #
+      # apt-get update on a line of its own: the step runs under sh -e, which ignores a failure
+      # on the left of &&. On 2026-12-09 a Ubuntu mirror in the middle of a sync failed the
+      # update, the install was skipped, and the step went on to fail with "git: not found".
       - name: Install git and the .NET prerequisites (Debian container)
         if: runner.os == 'Linux'
         run: |
-          apt-get update && apt-get install -y --no-install-recommends ca-certificates curl git libicu76 libssl3t64 libstdc++6 tzdata
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl git libicu76 libssl3t64 libstdc++6 tzdata
           git config --system http.version HTTP/1.1
 
       # Unlike Hermod's own CI, which checks Styx out as a sibling directory because nothing
