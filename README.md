@@ -9,43 +9,53 @@ including **SFTP**, **post-quantum hybrid key exchange**, **public-key authentic
 ecosystem.
 
 Both roles come from one code base and cover the protocol end to end — transport, authentication,
-connection layer, SFTP v3 and forwarding. Every commit is checked against **nine independent SSH
-implementations**, and a nightly adds three repeat runs plus the newest upstream OpenSSH built from
-source. The few things still open are listed in one place,
+connection layer, SFTP v3 and forwarding. Every commit is checked against **fourteen independent SSH
+implementations**, and a nightly adds three repeat runs and OpenSSH from 8.9 to its newest release. The few things still open are listed in one place,
 [PLAN.md §0](PLAN.md#0-status--open-work); the full design and the interoperability test program live
 in the rest of [PLAN.md](PLAN.md), repository conventions in [CLAUDE.md](CLAUDE.md).
 
 ## Interoperability
 
-Every feature has to work against implementations that share no code with ours. Nine do —
-**110 checks pass, none fail** — and the generated per-test detail is in
+Every feature has to work against implementations that share no code with ours. Fourteen independent
+SSH implementations do, and five more programs that touch SSH from one side: OpenSSL's key files,
+`ncclient`'s NETCONF, Python's `websockets`, and the forward proxies Squid and tinyproxy. Together
+**438 checks pass, none fail**; the generated per-test detail is in
 [docs/INTEROP-MATRIX.md](docs/INTEROP-MATRIX.md). What is *not* covered is listed just as plainly,
 because a matrix that only shows green teaches nothing.
 
-Both directions matter and both are covered: peers drive our server, and **our client drives OpenSSH,
-Dropbear and TinySSH** — including our SFTP client against OpenSSH's own `sftp-server`.
+Both directions matter: every client below drives our server, and **our client drives seven servers** —
+OpenSSH, Dropbear, TinySSH, libssh, Apache MINA SSHD, Russh and wolfSSH, with SFTP against all of them
+but Dropbear and TinySSH — and AsyncSSH's for authentication, certificates and messages.
 
-| Peer | Version | Direction | Covered | Not covered yet |
+| Peer | Version | Direction | Covered | Not covered |
 |---|---|---|---|---|
-| **OpenSSH** | 10.2p1 / 10.0p2 | **both** | *their client → our server:* transport matrix (11 combinations), auth (ed25519/ecdsa/rsa), certificates, key formats, SFTP incl. **server-side `cp` (`copy-data`)**, SSHFP records, host-key rotation, **`ssh -R` / `ssh -L` through our server** (no bind address, `localhost`, port 0). *our client → their `sshd`:* 5-method key-exchange matrix, exec + exit status, host-key refusal, **our SFTP client against their `sftp-server`**. *with [SSHTOTPTool](https://github.com/Vanaheimr/SSHTOTPTool):* Hermod's one-time password answered by their `ssh` through `SSH_ASKPASS` and checked by their `sshd` through `pam_exec` — against ours and against each other | ssh-agent needs a running agent, else skipped; finite-field DH is untestable in the client role since OpenSSH 10 dropped it from the server defaults |
-| **Dropbear** | 2025.89 | **both** | 6 key exchanges, exec + exit status, host-key refusal, key format via `dropbearconvert`, **our client runs a command on their server** | no SFTP (Dropbear ships no SFTP client) |
-| **PuTTY** (`plink`) | 0.83 | their client → our server | 6 key exchanges incl. ML-KEM, exec, host-key pinning, key format via `puttygen`, 256 KB through their flow control | `psftp`; the `winadj` quirk is watched for but plink 0.83 does not send one — the contract itself is pinned in the library's own suite |
-| **AsyncSSH** | 2.24.0 | their client → our server | post-quantum `mlkem768x25519-sha256`, exec, SFTP, host-key refusal | certificates, which AsyncSSH could also issue |
-| **Paramiko** | 5.0.0 | their client → our server | classical key exchange, exec, SFTP, host-key refusal, **clean failure when no algorithm is shared** | no post-quantum support exists in Paramiko to test |
-| **SSH.NET** | 2026.0.0 | their client → our server (**in-process**) | ML-KEM negotiation, exec, SFTP, host-key refusal, several sessions on one connection | — (runs everywhere, so it gates every commit) |
-| **TinySSH** | 20250601 | **our client** → their server | `sntrup761x25519-sha512` and `curve25519-sha256` on the most minimal server there is, host-key verification | authentication: TinySSH only reads the real `~/.ssh/authorized_keys`, and no test may write a usable key into a developer's account |
-| **Go `x/crypto/ssh`** | v0.54.0 | their client → our server | post-quantum `mlkem768x25519-sha256`, exec + exit status, host-key refusal, and our `openssh-key-v1` read with **no conversion step** | SFTP (a separate module), certificates; the harness in `Tests/interop/go/` needs a Go toolchain and is compiled on demand |
-| **curl / libssh2** | 8.14.1 / 1.11.1 | their client → our server | SFTP upload + download byte-for-byte through a third C lineage, host-key pinning via `--hostpubsha256` | no exec — curl speaks SFTP, not sessions |
+| **OpenSSH** | 10.0p2; nightly 8.9p1 to the newest release | **both** | transport, authentication, certificates, key formats, SFTP incl. **server-side `cp` (`copy-data`)**, SSHFP records, host-key rotation, rekeying under load, `ssh -L` / `-R` / `-J` / `-W`, subsystems, the admin console, ssh-agent. *With [SSHTOTPTool](https://github.com/Vanaheimr/SSHTOTPTool):* Hermod's one-time password answered by their `ssh` through `SSH_ASKPASS` and checked by their `sshd` through `pam_exec` | finite-field DH in the client role: OpenSSH 10 dropped it from the server defaults |
+| **Dropbear** | 2025.89 | **both** | 6 key exchanges incl. ML-KEM, exec + exit status, host-key refusal, key format via `dropbearconvert`, our client under a forced command | SFTP file transfers: Dropbear ships no SFTP client or server |
+| **PuTTY** (`plink`, `psftp`) | 0.83 | their client → our server | 6 key exchanges incl. ML-KEM, exec, SFTP with a resumed upload, host-key pinning, key format via `puttygen`, 256 KB through their flow control | the `winadj` quirk is watched for, but plink 0.83 does not send one — the contract itself is pinned in the library's own suite |
+| **AsyncSSH** | 2.25.0 | **both** | post-quantum `mlkem768x25519-sha256`, exec, SFTP, **certificates both ways**, password and keyboard-interactive against their server, Hermod's message protocol written from its README alone | our SFTP client against their server |
+| **Paramiko** | 5.1.0 | their client → our server | classical key exchange, exec, SFTP, host-key refusal, **clean failure when no algorithm is shared** | no post-quantum support exists in Paramiko to test |
+| **SSH.NET** | 2026.0.0 | their client → our server (**in-process**) | ML-KEM negotiation, exec, SFTP, host-key refusal, several sessions on one connection | certificates |
+| **TinySSH** | 20250501 | **our client** → their server | `sntrup761x25519-sha512@openssh.com` and `curve25519-sha256` on the most minimal server there is, host-key verification | authentication: TinySSH only reads the real `~/.ssh/authorized_keys`, and no test may write a usable key into a developer's account |
+| **Go `x/crypto/ssh`** | v0.59.0 | their client → our server | post-quantum `mlkem768x25519-sha256`, exec + exit status, **certificates**, host-key refusal, SFTP through `pkg/sftp` with 64 requests in flight | — |
+| **curl / libssh2** | 8.14.1 / 1.11.1 | their client → our server | SFTP upload + download byte-for-byte, host-key pinning via `--hostpubsha256` | no exec — curl speaks SFTP, not sessions |
+| **libssh** | 0.11.5 | **both** | 7 key exchanges, every key type as host key and as user key, exec, SFTP, host-key refusal | no post-quantum key exchange in Debian's build |
+| **Apache MINA SSHD** | 2.13.2 | **both** | 8 key exchanges incl. sntrup761, ciphers and MACs, every key type, exec, SFTP, host-key refusal | certificates |
+| **Russh** | 0.65.4 | **both** | 8 key exchanges incl. ML-KEM, ciphers and MACs, every key type, exec, SFTP, host-key refusal | certificates |
+| **JSch** | 0.2.19 | their client → our server | 8 key exchanges incl. sntrup761, ciphers and MACs, every key type, exec, SFTP, host-key refusal | JSch is a client only |
+| **wolfSSH** | 1.6.0 | **both** | 7 key exchanges, AES-GCM, every key type, exec, SFTP, host-key refusal | AES-CTR and post-quantum: not shared with, or not in, wolfSSH on Debian's wolfSSL |
 
-**Where it runs.** All of the above runs on every commit, not only on a developer machine: the Debian CI
-leg provisions every peer and runs the whole suite with nothing skipped. A nightly builds the newest
-upstream OpenSSH from source — 10.6p1 at the time of writing, against Debian's 10.0p2.
+*Every key type* is Ed25519, ECDSA on P-256, P-384 and P-521, and RSA with SHA-2.
 
-**Not covered yet.** Certificates are proven against OpenSSH only, and only in the direction where we
-validate theirs. The version spread runs forward only; **older** OpenSSH releases through era-matched
-container images are still to come (PLAN §11.6). WinSCP, FileZilla and Apache MINA SSHD are candidates
-but not wired in. Peers that are absent on a machine are **skipped with a precise reason**, never
-counted as passing — the matrix distinguishes "disagreed" from "no evidence either way".
+**Where it runs.** The Debian CI leg provisions every peer and runs the whole suite — 447 checks, the
+demo CLI's included — on every commit, with nothing skipped. The Windows leg runs the peers that need no
+Linux, Windows' own OpenSSH among them. The nightly repeats both three times, runs the OpenSSH checks
+against 8.9p1, 9.6p1, 9.9p1 and the newest upstream release (10.6p2 at the time of writing), and runs
+the whole suite once against the current masters of the submodules.
+
+**Not covered yet.** WinSCP and FileZilla, native OpenBSD, and OpenSSH older than 8.9
+([PLAN.md §0.3](PLAN.md#03-conformance--interoperability)). Peers that are absent on a machine are
+**skipped with a precise reason**, never counted as passing — the matrix distinguishes "disagreed" from
+"no evidence either way".
 
 ## Features
 
@@ -72,7 +82,7 @@ counted as passing — the matrix distinguishes "disagreed" from "no evidence ei
   `TimeProvider`-driven timeouts, constant-time comparisons
 - ✅ **High-level façade** — `SshClient`/`SshServer` over a connection multiplexer: exec, SFTP,
   `direct-tcpip` and remote `-R` all concurrent on one connection; host-key rotation (`hostkeys-00@openssh.com`)
-- ✅ **IPv6 first-class**, and interoperability against nine independent implementations (see above)
+- ✅ **IPv6 first-class**, and interoperability against fourteen independent implementations (see above)
 
 **Out of scope by design:** SCP (OpenSSH itself runs it over SFTP now), X11 and agent forwarding,
 GSSAPI, compression, FIDO2 security keys, and every SHA-1 or legacy algorithm. The complete list, and
@@ -94,6 +104,7 @@ assembly. This repository is the harness around it: demo CLI, benchmarks and the
 | `InteropReport/`               | Turns an interop test run into [docs/INTEROP-MATRIX.md](docs/INTEROP-MATRIX.md) |
 | `libs/Hermod`                  | Vanaheimr Hermod submodule (SSH, DNS, TCP, PKI, logging; BouncyCastle) |
 | `libs/Styx`                    | Vanaheimr Styx submodule (base utilities; BouncyCastle)         |
+| `libs/MetrologicalCBOR.NET`    | MetrologicalCBOR.NET submodule: CBOR for measured values, which Styx references as its sibling |
 | [`libs/SSHTOTPTool`](https://github.com/Vanaheimr/SSHTOTPTool) | `hermod-ssh-totp` submodule: Hermod's one-time password for an unmodified OpenSSH (`pam_exec` / `SSH_ASKPASS`), built against `libs/Hermod` |
 
 ## Build & test
@@ -105,7 +116,8 @@ dotnet test  SSHConformanceTests.slnx
 ```
 
 Cloning **must** use `--recurse-submodules`: the implementation and its tests live in `libs/Hermod`,
-which also provides BouncyCastle and Hermod's DNS/TCP/PKI/logging.
+which also provides BouncyCastle and Hermod's DNS/TCP/PKI/logging. In a checkout that is already there,
+fetch a submodule added since with `git submodule update --init --recursive`.
 
 There are two suites. The hermetic one lives with the library and runs anywhere:
 

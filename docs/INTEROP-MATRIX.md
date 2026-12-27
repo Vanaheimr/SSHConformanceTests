@@ -1,33 +1,37 @@
 # HermodSSH — interoperability matrix
 
 Generated from the interop test run — do not edit by hand.
-Run at 2026-11-27 19:22:03 UTC.
+Run at 2026-12-27 22:41:04 UTC.
 
 ## Summary
 
-**382 passed · 0 failed · 0 not exercised** across 16 peer(s).
+**438 passed · 0 failed · 0 not exercised** across 19 peer(s).
 
 > Every interop test passed.
 
 ## Capability × peer
 
-| Capability | Apache MINA SSHD | AsyncSSH | Dropbear | Go x/crypto/ssh | JSch | OpenSSH | OpenSSL | Paramiko | PuTTY | Russh | SSH.NET | TinySSH | curl / libssh | libssh | ncclient | wolfSSH |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Algorithm negotiation | – | – | – | – | – | – | – | ✅ 1 | – | – | ✅ 1 | – | – | – | – | – |
-| Authentication | ✅ 10 | ✅ 3 | – | – | ✅ 5 | ✅ 4 | – | – | – | ✅ 10 | – | – | – | ✅ 10 | – | ✅ 10 |
-| Certificates | – | ✅ 9 | – | ✅ 5 | – | ✅ 7 | – | – | – | – | – | – | – | – | – | – |
-| Channel requests & flow control | – | – | – | – | – | ✅ 1 | – | – | ✅ 1 | – | – | – | – | – | – | – |
-| Host-key rotation (hostkeys-00) | – | – | – | – | – | ✅ 1 | – | – | – | – | – | – | – | – | – | – |
-| Host-key verification | ✅ 8 | ✅ 1 | ✅ 2 | ✅ 1 | ✅ 7 | ✅ 3 | – | ✅ 1 | ✅ 1 | ✅ 8 | ✅ 1 | ✅ 1 | ✅ 1 | ✅ 8 | – | ✅ 8 |
-| Key formats (openssh-key-v1, PEM) | – | – | ✅ 1 | – | – | ✅ 18 | ✅ 2 | – | ✅ 1 | – | – | – | – | – | – | – |
-| NETCONF (RFC 6242) | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✅ 2 | – |
-| Port forwarding | – | – | – | – | – | ✅ 13 | – | – | – | – | – | – | – | – | – | – |
-| Remote command execution | ✅ 4 | ✅ 2 | ✅ 4 | ✅ 2 | ✅ 2 | ✅ 4 | – | ✅ 2 | ✅ 2 | ✅ 4 | ✅ 3 | – | – | ✅ 4 | – | ✅ 4 |
-| SFTP | ✅ 2 | ✅ 1 | ✅ 1 | ✅ 1 | ✅ 1 | ✅ 6 | – | ✅ 1 | ✅ 1 | ✅ 2 | ✅ 1 | – | ✅ 1 | ✅ 2 | – | ✅ 2 |
-| SSHFP DNS records | – | – | – | – | – | ✅ 3 | – | – | – | – | – | – | – | – | – | – |
-| Subsystems of one's own | – | – | ✅ 1 | – | – | ✅ 9 | – | – | – | – | – | – | – | – | – | – |
-| Transport & key exchange | ✅ 27 | ✅ 1 | ✅ 6 | ✅ 1 | ✅ 13 | ✅ 21 | – | ✅ 2 | ✅ 6 | ✅ 27 | – | ✅ 2 | – | ✅ 19 | – | ✅ 18 |
-| ssh-agent | – | – | – | – | – | ✅ 1 | – | – | – | – | – | – | – | – | – | – |
+| Capability | Apache MINA SSHD | AsyncSSH | Dropbear | Go x/crypto/ssh | JSch | OpenSSH | OpenSSL | Paramiko | PuTTY | Russh | SSH.NET | Squid | TinySSH | curl / libssh | libssh | ncclient | tinyproxy | websockets (Python) | wolfSSH |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Algorithm negotiation | – | – | – | – | – | – | – | ✅ 1 | – | – | ✅ 1 | – | – | – | – | – | – | – | – |
+| Authentication | ✅ 10 | ✅ 3 | – | – | ✅ 5 | ✅ 4 | – | – | – | ✅ 10 | – | – | – | – | ✅ 10 | – | – | – | ✅ 10 |
+| Certificates | – | ✅ 9 | – | ✅ 5 | – | ✅ 9 | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| Channel requests & flow control | – | – | – | – | – | ✅ 1 | – | – | ✅ 1 | – | – | – | – | – | – | – | – | – | – |
+| Host-key rotation (hostkeys-00) | – | – | – | – | – | ✅ 1 | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| Host-key verification | ✅ 8 | ✅ 1 | ✅ 2 | ✅ 1 | ✅ 7 | ✅ 3 | – | ✅ 1 | ✅ 1 | ✅ 8 | ✅ 1 | – | ✅ 1 | ✅ 1 | ✅ 8 | – | – | – | ✅ 8 |
+| Key formats (openssh-key-v1, PEM) | – | – | ✅ 1 | – | – | ✅ 18 | ✅ 2 | – | ✅ 1 | – | – | – | – | – | – | – | – | – | – |
+| NETCONF (RFC 6242) | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✅ 2 | – | – | – |
+| Other | – | ✅ 19 | – | – | – | ✅ 5 | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| Port forwarding | – | – | – | – | – | ✅ 13 | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| Remote command execution | ✅ 4 | ✅ 2 | ✅ 4 | ✅ 2 | ✅ 2 | ✅ 4 | – | ✅ 2 | ✅ 2 | ✅ 4 | ✅ 3 | – | – | – | ✅ 4 | – | – | – | ✅ 4 |
+| SFTP | ✅ 2 | ✅ 1 | ✅ 1 | ✅ 1 | ✅ 1 | ✅ 6 | – | ✅ 1 | ✅ 1 | ✅ 2 | ✅ 1 | – | – | ✅ 1 | ✅ 2 | – | – | – | ✅ 2 |
+| SSH over WebSocket | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✅ 8 | – |
+| SSH over WebSocket through a forward proxy | – | – | – | – | – | – | – | – | – | – | – | ✅ 9 | – | – | – | – | ✅ 7 | – | – |
+| SSHFP DNS records | – | – | – | – | – | ✅ 3 | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| Subsystems of one's own | – | – | ✅ 1 | – | – | ✅ 9 | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| Transport & key exchange | ✅ 27 | ✅ 1 | ✅ 6 | ✅ 1 | ✅ 13 | ✅ 21 | – | ✅ 2 | ✅ 6 | ✅ 27 | – | – | ✅ 2 | – | ✅ 19 | – | – | – | ✅ 18 |
+| ssh -J to destinations of the application | – | – | – | – | – | ✅ 6 | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| ssh-agent | – | – | – | – | – | ✅ 1 | – | – | – | – | – | – | – | – | – | – | – | – | – |
 
 ## Detail
 
@@ -100,6 +104,25 @@ Run at 2026-11-27 19:22:03 UTC.
 - ✅ `OurClient_VerifiesAsyncSshHostCertificate(False)` — Certificates
 - ✅ `OurClient_VerifiesAsyncSshHostCertificate(True)` — Certificates
 - ✅ `AsyncSsh_RejectsAWrongHostKey` — Host-key verification
+- ✅ `OurClient_AnswersTheirClose` — Other
+- ✅ `OurClient_Closes_With1009_OnAMessageAboveItsLimit` — Other
+- ✅ `OurClient_IsRefused_WithTheirRetryAfter` — Other
+- ✅ `OurClient_RefusesASubprotocol_ItDidNotOffer` — Other
+- ✅ `OurClient_SpeaksTheProtocol_WithTheirServer` — Other
+- ✅ `TheirClient_AnswersOurPings` — Other
+- ✅ `TheirClient_BreakingTheRules_EndsTheConnection_WithTheCodeTheSpecificationGives("a second HELLO",1002)` — Other
+- ✅ `TheirClient_BreakingTheRules_EndsTheConnection_WithTheCodeTheSpecificationGives("binary above the limit",1009)` — Other
+- ✅ `TheirClient_BreakingTheRules_EndsTheConnection_WithTheCodeTheSpecificationGives("ping above 64 KiB",1002)` — Other
+- ✅ `TheirClient_BreakingTheRules_EndsTheConnection_WithTheCodeTheSpecificationGives("text above the limit",1009)` — Other
+- ✅ `TheirClient_BreakingTheRules_EndsTheConnection_WithTheCodeTheSpecificationGives("text that is not UTF-8",1007)` — Other
+- ✅ `TheirClient_BreakingTheRules_EndsTheConnection_WithTheCodeTheSpecificationGives("unknown kind below 0x80",1002)` — Other
+- ✅ `TheirClient_IsHeard_AfterAFrameOfAnExtension` — Other
+- ✅ `TheirClient_IsRefused_AsTheSpecificationSays("connection-exists")` — Other
+- ✅ `TheirClient_IsRefused_AsTheSpecificationSays("hello-expected")` — Other
+- ✅ `TheirClient_IsRefused_AsTheSpecificationSays("unsupported-subprotocol")` — Other
+- ✅ `TheirClient_SpeaksTheProtocol_WithOurServer` — Other
+- ✅ `TheirSecondClient_IsRefused_WhileTheFirstAnswersTheProbe` — Other
+- ✅ `TheirSecondClient_IsServed_WhenTheFirstDoesNotAnswerTheProbe` — Other
 - ✅ `AsyncSsh_RunsCommand_OnOurServer("fail",42)` — Remote command execution
 - ✅ `AsyncSsh_RunsCommand_OnOurServer("hello",0)` — Remote command execution
 - ✅ `AsyncSsh_TransfersFiles_OverOurSftpSubsystem` — SFTP
@@ -178,6 +201,8 @@ Run at 2026-11-27 19:22:03 UTC.
 - ✅ `OurClient_VerifiesAnRsaHostCertificate_FromRealOpenSshServer("rsa-sha2-512-cert-v01@openssh.com")` — Certificates
 - ✅ `RealOpenSshClient_TrustingOurCa_AcceptsOurRsaHostCertificate("rsa-sha2-256-cert-v01@openssh.com")` — Certificates
 - ✅ `RealOpenSshClient_TrustingOurCa_AcceptsOurRsaHostCertificate("rsa-sha2-512-cert-v01@openssh.com")` — Certificates
+- ✅ `RealSshClient_IsRefusedTheTerminal_WhereTheCertificateWithholdsIt` — Certificates
+- ✅ `RealSshClient_ReachesTheAdminConsole_ItsCertificateGrants_WithItsTerminal` — Certificates
 - ✅ `SshKeygenReads_OurCertificate` — Certificates
 - ✅ `WeValidate_SshKeygenSignedCertificate` — Certificates
 - ✅ `OurClient_KeepAlive_IsAnsweredByRealOpenSshServer` — Channel requests & flow control
@@ -203,6 +228,11 @@ Run at 2026-11-27 19:22:03 UTC.
 - ✅ `WeLoad_SshKeygenKeys_Unencrypted("ecdsa")` — Key formats (openssh-key-v1, PEM)
 - ✅ `WeLoad_SshKeygenKeys_Unencrypted("ed25519")` — Key formats (openssh-key-v1, PEM)
 - ✅ `WeLoad_SshKeygenKeys_Unencrypted("rsa")` — Key formats (openssh-key-v1, PEM)
+- ✅ `OurClient_AnswersTheToken_ToRealSshdWithTheToolInItsPamStack` — Other
+- ✅ `RealSshClient_AndRealSshd_BothWithTheTool` — Other
+- ✅ `RealSshClient_IsRefusedTheAdminConsole_WithoutTheGrant` — Other
+- ✅ `RealSshClient_WithTheToolAsAskpass_SignsInToOurServer(another secret)` — Other
+- ✅ `RealSshClient_WithTheToolAsAskpass_SignsInToOurServer(the right secret)` — Other
 - ✅ `OurClient_JumpsThroughRealOpenSshServer(1)` — Port forwarding
 - ✅ `OurClient_JumpsThroughRealOpenSshServer(2)` — Port forwarding
 - ✅ `OurClient_LocalForwards_ThroughRealOpenSshServer_HalfCloseIncluded` — Port forwarding
@@ -259,6 +289,12 @@ Run at 2026-11-27 19:22:03 UTC.
 - ✅ `OurServer_SendsExtInfo_RealOpenSshClientReceivesServerSigAlgs` — Transport & key exchange
 - ✅ `RealOpenSshClient_Rekeys_WithOurServer(our server starts the rekeys)` — Transport & key exchange
 - ✅ `RealOpenSshClient_Rekeys_WithOurServer(ssh starts the rekeys)` — Transport & key exchange
+- ✅ `OpenSsh_JumpsThroughOurServer_ToADestinationOfTheApplication` — ssh -J to destinations of the application
+- ✅ `OpenSsh_JumpsThroughOurServer_WithAStationKeyNotKnown_DoesNotGoOn` — ssh -J to destinations of the application
+- ✅ `OpenSsh_StdioForwarding_ReachesTheStation` — ssh -J to destinations of the application
+- ✅ `OpenSsh_ToANameTheApplicationDoesNotKnow_IsForwarded_WhereThePolicyAllows` — ssh -J to destinations of the application
+- ✅ `OpenSsh_ToANameTheApplicationDoesNotKnow_IsRefused_AsAForwardingThatIsOff` — ssh -J to destinations of the application
+- ✅ `OpenSsh_WithARestrictedKey_ReachesTheDestination_ButNoForwarding` — ssh -J to destinations of the application
 - ✅ `RealAgent_ListsAndSigns` — ssh-agent
 
 ### OpenSSL
@@ -354,6 +390,18 @@ Run at 2026-11-27 19:22:03 UTC.
 - ✅ `SshNet_RunsSeveralCommandsOnOneConnection` — Remote command execution
 - ✅ `SshNet_TransfersFiles_OverOurSftpSubsystem` — SFTP
 
+### Squid
+
+- ✅ `AnHttpsProxyWithAnotherKey_IsNotTold_WhoIsConnecting` — SSH over WebSocket through a forward proxy
+- ✅ `OurClient_ThroughTheProxy_RunsACommandOnOpenSsh` — SSH over WebSocket through a forward proxy
+- ✅ `OurStation_ConnectsOutThroughTheProxy_AndOpenSshDrivesIt` — SSH over WebSocket through a forward proxy
+- ✅ `TheEndpointsOwnRefusal_ThroughTheTunnel_IsNotTheProxys` — SSH over WebSocket through a forward proxy
+- ✅ `TheTLSToTheEndpoint_RunsInsideTheTunnel` — SSH over WebSocket through a forward proxy
+- ✅ `ThroughAnHttpsProxy_TLSInTLS` — SSH over WebSocket through a forward proxy
+- ✅ `ToAPortTheProxyDoesNotOpen_IsRefusedWith403` — SSH over WebSocket through a forward proxy
+- ✅ `WithWrongCredentials_IsRefused_AndTheEndpointIsNeverReached` — SSH over WebSocket through a forward proxy
+- ✅ `WithoutCredentials_TheProxyAsksForThem_AndTheEndpointIsNeverReached` — SSH over WebSocket through a forward proxy
+
 ### TinySSH
 
 - ✅ `OurClient_RejectsAWrongTinySshHostKey` — Host-key verification
@@ -415,6 +463,27 @@ Run at 2026-11-27 19:22:03 UTC.
 
 - ✅ `Ncclient_HoldsANetconfSession_OnOurSubsystem(base 1.0, end-of-message)` — NETCONF (RFC 6242)
 - ✅ `Ncclient_HoldsANetconfSession_OnOurSubsystem(base 1.1, chunked)` — NETCONF (RFC 6242)
+
+### tinyproxy
+
+- ✅ `OurClient_ThroughTheProxy_RunsACommandOnOpenSsh` — SSH over WebSocket through a forward proxy
+- ✅ `OurStation_ConnectsOutThroughTheProxy_AndOpenSshDrivesIt` — SSH over WebSocket through a forward proxy
+- ✅ `TheEndpointsOwnRefusal_ThroughTheTunnel_IsNotTheProxys` — SSH over WebSocket through a forward proxy
+- ✅ `TheTLSToTheEndpoint_RunsInsideTheTunnel` — SSH over WebSocket through a forward proxy
+- ✅ `ToAPortTheProxyDoesNotOpen_IsRefusedWith403` — SSH over WebSocket through a forward proxy
+- ✅ `WithWrongCredentials_IsRefused_AndTheEndpointIsNeverReached` — SSH over WebSocket through a forward proxy
+- ✅ `WithoutCredentials_TheProxyAsksForThem_AndTheEndpointIsNeverReached` — SSH over WebSocket through a forward proxy
+
+### websockets (Python)
+
+- ✅ `OpenSsh_ThroughTheirClient_RunsACommandOnOurServer` — SSH over WebSocket
+- ✅ `OurClient_ThroughTheirEndpoint_RunsACommandOnOpenSsh` — SSH over WebSocket
+- ✅ `OurServer_ConnectsOut_ToTheirEndpoint_AndOpenSshDrivesIt` — SSH over WebSocket
+- ✅ `TheirClient_OfferingCompression_IsNotCompressed` — SSH over WebSocket
+- ✅ `TheirClient_SendingText_IsClosedWith1003` — SSH over WebSocket
+- ✅ `TheirClient_WithoutCredentials_IsAnswered401` — SSH over WebSocket
+- ✅ `TheirClient_WithoutOurSubprotocol_IsAnswered400("none")` — SSH over WebSocket
+- ✅ `TheirClient_WithoutOurSubprotocol_IsAnswered400("other")` — SSH over WebSocket
 
 ### wolfSSH
 
