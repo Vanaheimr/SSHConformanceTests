@@ -87,7 +87,8 @@ commits** (submodule first, then the pointer bump here) — see the push order i
   `DateTime` (e.g. BouncyCastle), convert at that boundary and keep it out of our types
 - Tests with NUnit 5 (`[CancelAfter]` on async tests); categories `Unit` / `Loopback` / `Interop` / `Slow`
 - English for all code, XML docs, comments and commit messages
-- Dependencies: `libs/Hermod` + `libs/Styx` git submodules, referenced via the `/Dependencies/`
+- Dependencies: `libs/Hermod` + `libs/Styx` + `libs/MetrologicalCBOR.NET` (which Styx references as its
+  sibling) git submodules - their pins move together -, referenced via the `/Dependencies/`
   solution folder in `SSHConformanceTests.slnx`; BouncyCastle comes in through Hermod
 - No self-implemented crypto primitives — BCL first, BouncyCastle for gaps; in-house code only for
   modes/constructions (CTR, chacha20-poly1305@openssh.com, bcrypt_pbkdf, KDF) with official test vectors
