@@ -7,3 +7,6 @@
 [submodule "libs/SSHTOTPTool"]
 	path = libs/SSHTOTPTool
 	url = https://github.com/Vanaheimr/SSHTOTPTool.git
+[submodule "libs/MetrologicalCBOR.NET"]
+	path = libs/MetrologicalCBOR.NET
+	url = https://github.com/Vanaheimr/MetrologicalCBOR.NET.git

@@ -23,11 +23,15 @@ is kept in [Appendix A](#appendix-a--build-journal-m1m4).
 | Hardening (M9) | ✅ — the version spread runs from OpenSSH 8.9 to the newest upstream release (§0.3) |
 | Demo CLI, benchmarks (M10) | 🔶 — done except NuGet packaging (deferred by decision, §13) |
 
+**Measured 2026-12-27** with Hermod `bb7523f4` and Styx `60fc2215`, in a local `debian:13` container set up as
+the CI's Debian leg: the conformance suite **447 of 447, none skipped** - **438 interop checks against 19
+peers** ([matrix](docs/INTEROP-MATRIX.md), from that run) and the demo-CLI tests.
+
 **Measured 2026-11-27** at `3ba88fd` (Hermod `daa99904`): Hermod's whole suite **8095 of 8096** green (the
 one skip is outside SSH: `TOTPVectorTests.RejectsInvalidInput(length-fractional)`, a vector the typed C#
 API cannot express, so it is rejected by construction); the conformance suite **391 of 391, none
 skipped,** on the Debian CI leg — **382 interop checks against 16 peers**, all passing
-([matrix](docs/INTEROP-MATRIX.md), regenerated from that leg's TRX), plus the demo-CLI tests. The
+(a matrix regenerated from that leg's TRX), plus the demo-CLI tests. The
 `windows-latest` leg runs **80 of 391** and skips 311: the Linux peers, which a hosted runner without WSL
 cannot provision, and the ssh-agent check (§11.6) — **116 of 391** since the same day's native Windows
 peers, **248 of 395** since their second round (§0.3). The nightly of 2026-11-26 ran the OpenSSH fixtures
@@ -1113,7 +1117,8 @@ an assembly boundary (superseding decision §13.2).
 
 ```
 SSHConformanceTests/            ← this repository: the conformance harness
-├── SSHConformanceTests.slnx    (/Dependencies/ folder: Hermod.csproj, HermodTests.csproj, Styx.csproj)
+├── SSHConformanceTests.slnx    (/Dependencies/ folder: Hermod.csproj, HermodTests.csproj, Styx.csproj,
+│                               MetrologicalCBOR.csproj, SSHTOTPTool.csproj)
 ├── libs/                       ← git submodules (same pattern as the sibling projects)
 │   ├── Hermod/                 Vanaheimr Hermod — networking stack incl. DNS client (SSHFP!),
 │   │   │                       TCP server infrastructure, PKI, logging … and now SSH:
@@ -1136,7 +1141,9 @@ SSHConformanceTests/            ← this repository: the conformance harness
 │   │   │   ├── Client/         SshClient façade  ┐ layering is a source convention now:
 │   │   │   └── Server/         SshServer façade  ┘ Client → foundation ← Server, never each other
 │   │   └── HermodTests/SSH/    ← the HERMETIC suite: unit + loopback, runnable anywhere
-│   └── Styx/                   Vanaheimr Styx — base utilities (Illias)
+│   ├── Styx/                   Vanaheimr Styx — base utilities (Illias)
+│   ├── MetrologicalCBOR.NET/   CBOR for measured values; Styx references it as its sibling
+│   └── SSHTOTPTool/            `hermod-ssh-totp`, Hermod's one-time password for unmodified OpenSSH
 ├── Demo/              ← the `hermod-ssh` CLI (references Hermod + Styx)
 ├── Tests/             ← the CONFORMANCE suite: everything that needs software the machine
 │   ├── interop/                  must provide — WSL, ssh binaries, a Python venv, a NuGet peer.
@@ -1800,6 +1807,7 @@ Feature columns re-verified 2026-08-11 (release-notes/registry survey) — **re-
   - *fatal:* the **backward half** ✅ (2026-11-25, job `openssh-spread`) — OpenSSH 8.9p1 as Ubuntu 22.04 ships it and as released, 9.6p1 as Ubuntu 24.04 ships it, 9.9p1 built from source, the OpenSSH fixtures in each, every lane held to its own skip count (§0.3). Era-matched where a distribution still offers the release, source-built in the same image where the distribution's patches would hide the very property the release stands for (Ubuntu backported strict KEX into 8.9p1) or where none does any more (9.9). Still open: Tier 2 peers at non-distro versions. The Windows runner covers Win32-OpenSSH (plink runs through WSL, so the hosted runner skips it)
 - **Dependency pins** ✅ (`.github/dependabot.yml`, since 2026-08-13): a daily submodule check turns a moved `libs/Hermod` or `libs/Styx` into a *pull request* rather than a red night. Since a `pull_request` run builds `refs/pull/N/merge`, its verdict is "this pin, merged into master" — exactly the question a pin bump asks — so green means one click applies it and red names a short commit range. This is the blind spot the gate cannot see by design: it tests what the pointers say, never what Hermod has done since. Two things were learned the hard way on 2026-10-04:
   - **Both pins travel in one grouped pull request** (`groups:`, since 2026-10-04). They are not independent: Hermod's master regularly calls a Styx API that arrived days earlier, so one PR per submodule builds each against the *other's* old pin — a combination that exists nowhere and that nobody will ever ship. It failed exactly so, on both legs, with `'CBORValue' does not contain a definition for 'GetValue'`: `GetValue(CBORValue)` had landed in Styx `c530de16` while the Hermod-only PR left Styx on the old pin. Merging Styx first and rebasing Hermod onto it turned both legs green at once — the manual version of what the group now does automatically. The same pattern had reddened both pin PRs on 2026-08-14 and went undiagnosed then, which is why it cost an afternoon the second time
+  - **A new dependency of Styx is a new submodule here** (2026-12-27): Styx now references MetrologicalCBOR.NET as its sibling, which this repository did not have, so the pins of Hermod and Styx could no longer move, and the nightly's `against-submodule-masters` was red every night from 2026-12-17 on. No pin pull request can bring a submodule along; `libs/MetrologicalCBOR.NET` was added by hand and joins the group and that job by existing
   - **"Daily" holds only for as long as somebody merges.** It did until 2026-09-16, when two pin PRs were opened and left untouched; Dependabot then paused itself and ran **nothing for eighteen days**, so the pins quietly fell 454 (Hermod) and 18 (Styx) commits behind while the nightly kept reporting green on the old ones. A single `@dependabot recreate` comment woke it — nothing was misconfigured. An unattended Dependabot is not a mechanism but a habit, which is why the branch protection below matters more than it looks
   - **The Russh peer's crates and the Go peer's modules** (`cargo` and `gomod`, since 2026-11-26): the two peers that no `apt` update ever moves. For Russh, `Cargo.toml` pins russh and russh-sftp exactly and `Cargo.lock` every crate beneath them. Weekly, all crates in one grouped PR (russh and russh-sftp release in step), with a seven-day cooldown, the opposite of the submodules' zero: these are strangers' releases fetched at test time, and a broken or compromised crate is usually yanked within days. A Russh release that needs a newer Rust than `rust-toolchain.toml` pins turns the PR red on the Debian leg; the fix is to raise that channel on the same PR. The Go peer needed a fix first: its `go.mod` named only x/crypto and the harness ran `go mod tidy`, so `github.com/pkg/sftp` was resolved to whatever was newest on the day of each run. `go.mod` and a committed `go.sum` now pin both, and the harness runs a plain `go build`. x/crypto 0.54 already needs Go 1.25, newer than Debian 13's 1.24, so the go command fetches the toolchain `go.mod` asks for (`GOTOOLCHAIN=auto`), as it already did before this change.
 - **Branch protection** ✅ (since 2026-10-04): `master` requires both checks — `windows-latest` and `debian-13-container` — in *strict* mode, so a branch must be up to date with its base before it can be merged. That is the direct answer to the failure above: it blocks the dangerous variant, a pull request that went green against a stale base and breaks `master` the moment the other one merges. It also turns "green without a run is not green" into a platform rule rather than a matter of someone noticing — the pull request that never received a run could not have been merged today. Deliberately **not** enabled: required reviews (a one-maintainer repository that commits straight to `master`) and linear history (merge commits are the convention here). `enforce_admins` is off, so the maintainer's direct pushes still work; force-pushing and deleting `master` are off
