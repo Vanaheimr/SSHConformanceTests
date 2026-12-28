@@ -4,6 +4,7 @@
     <Project Path="libs/Hermod/HermodTests/HermodTests.csproj" />
     <Project Path="libs/Styx/Styx/Styx.csproj" />
     <Project Path="libs/MetrologicalCBOR.NET/MetrologicalCBOR/MetrologicalCBOR.csproj" />
+    <Project Path="libs/TOTP.NET/TOTP/TOTP.csproj" />
     <Project Path="libs/SSHTOTPTool/SSHTOTPTool/SSHTOTPTool.csproj" />
   </Folder>
   <Project Path="Tests/Tests.csproj" />
