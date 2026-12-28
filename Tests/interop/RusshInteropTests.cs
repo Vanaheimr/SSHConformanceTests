@@ -17,7 +17,6 @@
 
 #region Usings
 
-using System.Buffers.Binary;
 using System.Security.Cryptography;
 
 using NUnit.Framework;
@@ -46,7 +45,7 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
     ///
     /// <para>
     /// The peer is a small Rust program in <c>interop/russh/</c>, built on demand from crates.io and
-    /// pinned by its <c>Cargo.lock</c> to Russh 0.65.4 and russh-sftp 4.0.0: natively on Windows with a
+    /// pinned by its <c>Cargo.lock</c> to Russh 0.66.1 and russh-sftp 4.0.0: natively on Windows with a
     /// cargo on the PATH, otherwise inside WSL. Russh needs Rust 1.89, newer than Debian 13 ships, so the
     /// compiler comes from rustup, pinned by <c>rust-toolchain.toml</c>. The peer plays both roles: a
     /// client that speaks the JSON contract of <see cref="PeerPlatform.RunPeerAsync"/>, and a server that
@@ -55,9 +54,10 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
     /// </para>
     ///
     /// <para>
-    /// Russh has <c>mlkem768x25519-sha256</c> but no sntrup761, so the post-quantum cases are the ML-KEM
-    /// ones. Its server also still offers <c>aes192-ctr</c>, which lets our client's side of it be
-    /// checked as well.
+    /// Russh has <c>mlkem768x25519-sha256</c>, and sntrup761 only behind its opt-in feature
+    /// <c>kex-sntrup</c>, which the peer does not enable: the post-quantum cases are the ML-KEM ones.
+    /// Its server also still offers <c>aes192-ctr</c>, which lets our client's side of it be checked
+    /// as well.
     /// </para>
     /// </summary>
     [TestFixture]
@@ -202,67 +202,12 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
             => platform.RunPeerAsync("Russh", peerBinary!, [ "client" ], Configuration, CancellationToken);
 
 
-        /// <summary>
-        /// A key of the given type, as our generator makes it - one that Russh can read.
-        /// </summary>
-        /// <remarks>
-        /// Russh reads openssh-key-v1 with the RustCrypto <c>ssh-key</c> crate (0.7.0-rc), which wants the
-        /// private scalar of a P-256 key to be at least 32 bytes long (its <c>MIN_SIZE</c>). A scalar whose
-        /// top byte is 0 is, as an mpint has to be (RFC 4251 §5: no unnecessary leading zero bytes), 31
-        /// bytes or fewer - about one key in 256, and OpenSSH writes such a key exactly as our generator
-        /// does. Russh refuses it with "KeyImportError: SshKey: length invalid", which turned
-        /// <c>Russh_LogsInWithOurKey("ecdsa-sha2-nistp256")</c> red once in a while (CI run 46075874832).
-        /// Such a key is drawn again: the limit is Russh's, and what these tests ask is everything else.
-        /// P-384 and P-521 are not affected - their scalars are longer than 32 bytes even with a zero on top.
-        /// </remarks>
         private static ISshHostKey GenerateKey(String Type)
-        {
-
-            while (true)
-            {
-
-                var key = Type switch {
-                              "ssh-ed25519" => SshHostKey.GenerateEd25519(),
-                              "ssh-rsa"     => SshHostKey.GenerateRsa(),
-                              _             => SshHostKey.GenerateEcdsa(Type)
-                          };
-
-                if (Type != "ecdsa-sha2-nistp256" || PrivateScalarLength(key) >= 32)
-                    return key;
-
-            }
-
-        }
-
-        /// <summary>
-        /// The length of the private scalar - the mpint after the public point - in the unencrypted
-        /// openssh-key-v1 encoding of the given ECDSA key, as our writer writes it.
-        /// </summary>
-        internal static Int32 PrivateScalarLength(ISshHostKey Key)
-        {
-
-            var text   = OpenSshPrivateKey.Format(Key);
-            var base64 = String.Concat(text.Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0 && !line.StartsWith("-----")));
-            var blob   = Convert.FromBase64String(base64);
-
-            static Int32 Skip(Byte[] Blob, Int32 At)
-                => At + 4 + (Int32) BinaryPrimitives.ReadUInt32BigEndian(Blob.AsSpan(At));
-
-            var at = "openssh-key-v1\0".Length;
-            at = Skip(blob, at);     // cipher name ("none")
-            at = Skip(blob, at);     // KDF name
-            at = Skip(blob, at);     // KDF options
-            at += 4;                 // number of keys
-            at = Skip(blob, at);     // public key
-            at += 4;                 // length of the private section
-            at += 8;                 // the check integer, twice
-            at = Skip(blob, at);     // key type
-            at = Skip(blob, at);     // curve
-            at = Skip(blob, at);     // public point
-
-            return (Int32) BinaryPrimitives.ReadUInt32BigEndian(blob.AsSpan(at));
-
-        }
+            => Type switch {
+                   "ssh-ed25519" => SshHostKey.GenerateEd25519(),
+                   "ssh-rsa"     => SshHostKey.GenerateRsa(),
+                   _             => SshHostKey.GenerateEcdsa(Type)
+               };
 
 
         /// <summary>
