@@ -198,8 +198,8 @@ impl client::Handler for Client {
                       _session: &mut client::Session) -> Result<(), Self::Error> {
         let mut algorithms = Map::new();
         algorithms.insert("kex".into(), json!(names.kex.as_ref()));
-        algorithms.insert("cipher_out".into(), json!(names.cipher.as_ref()));
-        algorithms.insert("cipher_in".into(), json!(names.cipher.as_ref()));
+        algorithms.insert("cipher_out".into(), json!(names.client_cipher.as_ref()));
+        algorithms.insert("cipher_in".into(), json!(names.server_cipher.as_ref()));
         algorithms.insert("mac_out".into(), json!(names.client_mac.as_ref()));
         algorithms.insert("mac_in".into(), json!(names.server_mac.as_ref()));
         algorithms.insert("host_key_algorithm".into(), json!(names.key.as_str()));

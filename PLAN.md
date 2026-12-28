@@ -466,9 +466,9 @@ fail without the fix and a control proving the permitted case still works.
     declares 1.85, no longer resolves (crypto-bigint and ctutils need 1.87). So this is the first peer
     whose compiler does not come from the distribution: `rust-toolchain.toml` pins Rust 1.98.1, which
     `setup-wsl.sh` installs through a rustup that is already there or Debian's `rustup` package, and
-    `Cargo.lock` pins Russh 0.65.4, russh-sftp 4.0.0 and every other crate, fetched from crates.io like
-    the Go module. The build takes about a minute the first time; its target directory outlives the
-    run.
+    `Cargo.lock` pins Russh (0.66.1 since 2026-12-28), russh-sftp 4.0.0 and every other crate, fetched
+    from crates.io like the Go module. The build takes about a minute the first time; its target directory
+    outlives the run.
 - ✅ **JSch, against our server** (2026-11-26) - the other Java lineage, and the more widely embedded
   one: Ant's `sshexec`/`scp` tasks, Maven wagons, Eclipse, Jenkins plugins, Spring Integration. JCraft
   stopped at 0.1.55 in 2018, before the ETM MACs and AEAD ciphers our server insists on; the
@@ -1724,7 +1724,7 @@ Feature columns re-verified 2026-08-11 (release-notes/registry survey) — **re-
 |---|---|---|
 | Apache MINA SSHD 2.13 (`interop/mina/MinaPeer.java`) | both ✅ **wired in 2026-11-26 (51 checks)** | the Java lineage, embedded in Jenkins, Gerrit and JGit; no defect found (§0.3). Debian's 2.13.2 has `sntrup761x25519-sha512@openssh.com` but no ML-KEM (that arrived in 2.15.0 via BC); cert support in recent versions; 2.18.0 adopts OpenSSH 10.3's empty-principals semantics. Runs on every commit like libssh, since `setup-wsl.sh` provisions it |
 | libssh 0.11 (`interop/libssh/libssh_peer.c`) | both ✅ **wired in 2026-11-26 (43 checks)** | third C lineage besides OpenSSH/Dropbear, embedded rather than run as a tool; found the SSH_FXP_SYMLINK order defect (§0.3); its own SFTP server cannot rename; Debian's 0.11.5 has no post-quantum KEX. Runs on every commit like the Tier 2 peers, since `setup-wsl.sh` provisions it |
-| Russh 0.65 (`interop/russh/`, Rust) | both ✅ **wired in 2026-11-26 (51 checks)** | the Rust lineage, with russh-sftp on top; no defect found (§0.3). Has `mlkem768x25519-sha256` but no sntrup761. Needs Rust 1.89, newer than Debian 13's 1.85, so its compiler comes from rustup at the version `rust-toolchain.toml` pins, and its crates from crates.io as `Cargo.lock` pins them. Runs on every commit like libssh and MINA |
+| Russh 0.66 (`interop/russh/`, Rust) | both ✅ **wired in 2026-11-26 (51 checks)** | the Rust lineage, with russh-sftp on top; no defect found (§0.3). Has `mlkem768x25519-sha256`; sntrup761 only since 0.66, behind its opt-in feature `kex-sntrup`, which the peer does not enable. Needs Rust 1.89, newer than Debian 13's 1.85, so its compiler comes from rustup at the version `rust-toolchain.toml` pins, and its crates from crates.io as `Cargo.lock` pins them. Runs on every commit like libssh and MINA |
 | JSch 0.2 (`interop/jsch/JschPeer.java`, mwiede fork) | client ✅ **wired in 2026-11-26 (28 checks)** | the other Java lineage, in Ant, Maven wagons, Eclipse and Jenkins plugins; no defect found (§0.3). Debian's `libjsch-java` 0.2.19 is the maintained fork under JCraft's old name; it has `sntrup761x25519-sha512@openssh.com` (on BouncyCastle) but no ML-KEM, and no server role. Runs on every commit like MINA |
 | WinSCP (scripted via `winscp.com /script`) | client only | most popular Windows SFTP client (PuTTY-derived core) |
 | FileZilla | client only | manual smoke test per release |
