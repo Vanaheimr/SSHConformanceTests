@@ -120,7 +120,7 @@ unnecessary.
 
 Since 2026-08-13 the Debian leg runs `setup-wsl.sh` itself — as root, where the script skips the
 sudo it would use on a developer box — so every fixture in this repository runs on every commit:
-**95 of 95 checks**, in about 16 s of test time. The Python peers deliberately keep coming from PyPI
+**447 of 447 checks** as of 2026-12-29. The Python peers deliberately keep coming from PyPI
 rather than apt: trixie's `python3-asyncssh` 2.20 predates AsyncSSH's PyCA-cryptography ML-KEM path
 (2.24), and with the apt package the post-quantum interop check could not pass. What remains for a
 nightly job (the plan's §11.6) is the *version spread* — older and newer OpenSSH releases, the Tier 3
