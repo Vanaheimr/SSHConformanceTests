@@ -40,7 +40,7 @@ but Dropbear and TinySSH — and AsyncSSH's for authentication, certificates and
 | **curl / libssh2** | 8.14.1 / 1.11.1 | their client → our server | SFTP upload + download byte-for-byte, host-key pinning via `--hostpubsha256` | no exec — curl speaks SFTP, not sessions |
 | **libssh** | 0.11.5 | **both** | 7 key exchanges, every key type as host key and as user key, exec, SFTP, host-key refusal | no post-quantum key exchange in Debian's build |
 | **Apache MINA SSHD** | 2.13.2 | **both** | 8 key exchanges incl. sntrup761, ciphers and MACs, every key type, exec, SFTP, host-key refusal | certificates |
-| **Russh** | 0.65.4 | **both** | 8 key exchanges incl. ML-KEM, ciphers and MACs, every key type, exec, SFTP, host-key refusal | certificates |
+| **Russh** | 0.66.1 | **both** | 8 key exchanges incl. ML-KEM, ciphers and MACs, every key type, exec, SFTP, host-key refusal | certificates |
 | **JSch** | 0.2.19 | their client → our server | 8 key exchanges incl. sntrup761, ciphers and MACs, every key type, exec, SFTP, host-key refusal | JSch is a client only |
 | **wolfSSH** | 1.6.0 | **both** | 7 key exchanges, AES-GCM, every key type, exec, SFTP, host-key refusal | AES-CTR and post-quantum: not shared with, or not in, wolfSSH on Debian's wolfSSL |
 
@@ -105,6 +105,7 @@ assembly. This repository is the harness around it: demo CLI, benchmarks and the
 | `libs/Hermod`                  | Vanaheimr Hermod submodule (SSH, DNS, TCP, PKI, logging; BouncyCastle) |
 | `libs/Styx`                    | Vanaheimr Styx submodule (base utilities; BouncyCastle)         |
 | `libs/MetrologicalCBOR.NET`    | MetrologicalCBOR.NET submodule: CBOR for measured values, which Styx references as its sibling |
+| `libs/TOTP.NET`                | TOTP.NET submodule: the core of Hermod's one-time password, which Hermod references as its sibling |
 | [`libs/SSHTOTPTool`](https://github.com/Vanaheimr/SSHTOTPTool) | `hermod-ssh-totp` submodule: Hermod's one-time password for an unmodified OpenSSH (`pam_exec` / `SSH_ASKPASS`), built against `libs/Hermod` |
 
 ## Build & test
