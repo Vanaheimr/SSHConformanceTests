@@ -23,7 +23,7 @@ is kept in [Appendix A](#appendix-a--build-journal-m1m4).
 | Hardening (M9) | ✅ — the version spread runs from OpenSSH 8.9 to the newest upstream release (§0.3) |
 | Demo CLI, benchmarks (M10) | 🔶 — done except NuGet packaging (deferred by decision, §13) |
 
-**Measured 2026-12-28** with Hermod `9ac6a4c9` and Styx `912fe0bb`, in a local `debian:13` container set up as
+**Measured 2026-12-29** with Hermod `5036b940` and Styx `912fe0bb`, in a local `debian:13` container set up as
 the CI's Debian leg: the conformance suite **447 of 447, none skipped** - **438 interop checks against 19
 peers** ([matrix](docs/INTEROP-MATRIX.md), from that run) and the demo-CLI tests.
 
@@ -223,9 +223,8 @@ fail without the fix and a control proving the permitted case still works.
   in `HalfCloseForwardingTests` (`-L` and `-R`, each with either side ending first; each relay checked to
   fail on its own without the fix); against real peers in `RealOpenSshClient_HalfCloses_ThroughOurServer`
   (`ssh -L`/`-R` through our server) and `OurClient_RemoteForward_HalfCloses_ThroughRealOpenSshServer`.
-  Left as it is: the single-channel `SshForwarding.ServeDirectTcpIpAsync`, which predates the
-  multiplexer, serves one forward per call and is used only by tests; its `SshChannelDuplex` has no way
-  to send an EOF alone.
+  Left as it was then, and removed since (Hermod PR #562): the single-channel
+  `SshForwarding.ServeDirectTcpIpAsync`, which predated the multiplexer and was used only by tests.
 - ✅ **Server details** (Hermod PR #216): `env` is taken only as `SshServerOptions.AcceptEnv` names
   it, as sshd's `AcceptEnv` does (`*` and `?`, case-sensitive) - and, decided 2026-11-03, not at all by
   default, as sshd; each refusal is audited with the variable's name. A channel type the server never
@@ -379,7 +378,20 @@ fail without the fix and a control proving the permitted case still works.
   `direct-tcpip` is audited with target and reason, `BoundedAuditSink` counts what its sink did not take
   (`FailedCount`, `LastFailure`), and a sink that fails asynchronously no longer ends the connection.
   Hermetic in `FailedSessionTests`, `RefusedTunnelAuditTests`, `AuditCatalogTests` and
-  `SftpStreamingTests`. What it left open is in §0.4.
+  `SftpStreamingTests`. What it left open was decided the day after, see the next entry and §0.4.
+- ✅ **Nothing is granted that could not be recorded** (Hermod PR #562, 2026-12-29). Where the audit sink
+  throws, a sign-in, a command, a shell, a subsystem, a tunnel and a remote forward are refused, and the
+  client is told so; before, a sign-in and a command broke off without an answer, and a tunnel was opened
+  unrecorded. What is merely reported - a refusal, a failed attempt, an end - is lost, and nothing else.
+  A sink that fails for good, on a full disk say, therefore **locks everybody out**; a `BoundedAuditSink`
+  in front of it keeps the server going and counts the losses. `ssh -R` is audited: what is listened on and
+  until when (`RemoteForwardOpenedEvent`, `RemoteForwardClosedEvent`), and what was refused and why; a
+  tunnel's `ChannelOpenedEvent` names its target. Found on the way: a connection that was lost, rather than
+  closed, left its `-R` ports open for as long as the process lived. Hermetic in `NothingUnrecordedTests`,
+  `RemoteForwardAuditTests` and `FailedSessionTests`.
+- ⬜ **SFTP in the audit.** `SftpOperationEvent` exists and is never raised: the audit says that a session
+  asked for SFTP, not what it read, wrote or deleted. Neither are `AuthAttemptEvent`, `AuthorizedEvent`,
+  `HostKeyAcceptedEvent` and `HostKeyRejectedEvent`.
 
 ### 0.3 Conformance & interoperability
 
@@ -634,12 +646,11 @@ fail without the fix and a control proving the permitted case still works.
 
 - ⬜ **ChaCha20-first** as the default cipher versus AES-GCM on AES-NI hardware, and whether a vectorised
   ChaCha20 is worth it (M10 row, §12).
-- ⬜ **Tunnels, and an audit sink that fails** (left open by Hermod PR #547): whether the two older
-  relays, which the server itself does not use (`SshChannelRelay`, `SshForwarding`), pass a half-close
-  on; what a client sees when a tunnel's
-  target cannot be reached - today the channel opens and ends at once, unaudited -; whether a refused
-  `tcpip-forward` (`-R`) is audited; and whether a command still runs when its audit event cannot be
-  written - today it does not.
+- ⬜ **What a client sees when a tunnel's target cannot be reached** - today the channel opens and ends at
+  once, unaudited. Proposed: connect first and confirm the channel then, or refuse it with "connect failed"
+  (RFC 4254 §5.1, reason 2) and leave the detail to the audit; outside the multiplexer's receive loop, which
+  a slow target would otherwise hold up. The other three questions of Hermod PR #547 were decided with
+  Hermod PR #562 (§0.2): the older relays are removed, `-R` is audited, and nothing is granted unrecorded.
 - ⬜ **NuGet packaging** — deferred; the SSH code ships inside the Hermod assembly (§13, decision 2).
 - ⬜ **Branch protection for admins** (`enforce_admins`): direct pushes to `master` currently bypass the
   required checks and are tested only after the fact (§11.6).
