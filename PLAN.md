@@ -1186,7 +1186,7 @@ and `dotnet test Tests/Tests.csproj` (conformance).
 
 ### Code conventions
 
-Every `.cs` file follows the GraphDefined template (verbatim header in `CLAUDE.md`): Apache-2.0 license header (© 2010-2026 GraphDefined GmbH, "This file is part of Vanaheimr Hermod" — this repo is part of that ecosystem), `#region Usings` block, **block-scoped** namespace. Namespaces: `org.GraphDefined.Vanaheimr.Hermod.SSH` (library), `….SSH.SFTP` (SFTP), `….SSH.Tests` (NUnit), `….SSH.CLI` (demo) — unchanged by the 2026-08-11 relocation, since they were always nested under `Hermod`. The header line "This file is part of Vanaheimr Hermod" is now literally true. All code, XML docs, comments and commit messages in English.
+Every `.cs` file follows the GraphDefined template (verbatim header in `AGENTS.md`): Apache-2.0 license header (© 2010-2026 GraphDefined GmbH, "This file is part of Vanaheimr Hermod" — this repo is part of that ecosystem), `#region Usings` block, **block-scoped** namespace. Namespaces: `org.GraphDefined.Vanaheimr.Hermod.SSH` (library), `….SSH.SFTP` (SFTP), `….SSH.Tests` (NUnit), `….SSH.CLI` (demo) — unchanged by the 2026-08-11 relocation, since they were always nested under `Hermod`. The header line "This file is part of Vanaheimr Hermod" is now literally true. All code, XML docs, comments and commit messages in English.
 
 ### Layer model
 
@@ -1894,7 +1894,7 @@ Two diagnostics landed with it, both earned the hard way: `SshServer` now emits 
 | Scope creep (SSH is huge) | non-goals list, milestone gates, legacy only as opt-in |
 
 ### Open decisions (please confirm/decide)
-1. ✅ **Naming — resolved (2026-07-23):** namespace `org.GraphDefined.Vanaheimr.Hermod.SSH` (+ `.SFTP`/`.Tests`/`.CLI`) with the GraphDefined Apache-2.0 file header on every `.cs` file (template in `CLAUDE.md`). The namespaces survived the 2026-08-11 relocation into the Hermod submodule unchanged — they were always nested under `Hermod`.
+1. ✅ **Naming — resolved (2026-07-23):** namespace `org.GraphDefined.Vanaheimr.Hermod.SSH` (+ `.SFTP`/`.Tests`/`.CLI`) with the GraphDefined Apache-2.0 file header on every `.cs` file (template in `AGENTS.md`). The namespaces survived the 2026-08-11 relocation into the Hermod submodule unchanged — they were always nested under `Hermod`.
 2. ✅ **Package split — resolved (2026-07-23), superseded (2026-08-11):** the original decision was three packages `HermodSSH.Core` / `.Client` / `.Server`. The implementation has since **moved into the `libs/Hermod` submodule** as `Hermod/SSH/` (with `Client/` and `Server/` as subfolders) and now ships **inside the `org.GraphDefined.Vanaheimr.Hermod` assembly**, like DNS, HTTP, SMTP and TCP. The layering is preserved as a source convention. No separate HermodSSH NuGet packages — which also settles the packaging item left open in M10.
 3. ✅ **BouncyCastle — resolved (2026-07-23):** yes, used; `libs/Hermod` + `libs/Styx` both reference `BouncyCastle.Cryptography` 2.7.0 (bumped 2026-08 for the 2.7.0 security release). Since the SSH code now lives inside Hermod itself, that reference is direct rather than transitive — still no extra package on our side.
 4. ✅ **Demo CLI — resolved (2026-07-23):** yes, `Demo` is a wanted first-class deliverable for standing up a server and connecting clients (command design in §5). Scaffolded in M0, grows with the features, polished in M10.
@@ -1906,7 +1906,7 @@ Two diagnostics landed with it, both earned the hard way: `SshServer` now emits 
 
 ## 14. First Concrete Steps (M0)
 
-0. ✅ Git repo on `master` + `.gitignore`, `libs/Hermod` & `libs/Styx` submodules, conventions (`CLAUDE.md`: file template, namespace)
+0. ✅ Git repo on `master` + `.gitignore`, `libs/Hermod` & `libs/Styx` submodules, conventions (`AGENTS.md`: file template, namespace)
 1. ✅ Create `SSH.slnx` + `HermodSSH.Core`/`.Client`/`.Server` (net10.0) + `Tests` (NUnit) + `Demo`, Hermod/Styx submodules referenced on Core, adopting the sibling-project conventions *(that layout held until 2026-08-11, when the library and its tests moved into the Hermod submodule — see §5)*
 2. ✅ Implement `Core/SshPacketReader|Writer` + constants (`SshMessageNumber`, `DisconnectReason`)
 3. ✅ NUnit suite for the wire format incl. error cases (38 tests green)
