@@ -48,6 +48,11 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
     public class OpenSshRekeyInteropTests
     {
 
+        /// <summary>
+        /// How many rekeys the output is written to cause, at the least.
+        /// </summary>
+        private const Int32 Rekeys = 8;
+
         private static String? FindOnPathOrSystem(String Tool)
         {
             foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator))
@@ -92,7 +97,28 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
                     HostKeys       = [ SshHostKey.GenerateEd25519() ],
                     Authenticator  = SshUserAuthenticator.ForAuthorizedKeys(publicBlob),
                     AuditSink      = audit,
-                    ExecHandler    = async (context, ct) => { await context.WriteAsync(output, ct); return 0; },
+                    ExecHandler    = async (context, ct) => {
+
+                        // Our server sends the data, so when it rekeys, its next packet waits for the exchange:
+                        // its rekeys follow the bytes. When ssh rekeys, as it receives, whatever our server has
+                        // in flight still arrives under the old key and counts towards it, and how much that is
+                        // depends on the scheduler: the same 2 MiB written at once took 2 to 22 rekeys. So each
+                        // piece, four times what ssh allows a key, waits for the rekey the one before has to
+                        // cause - and one that never comes fails the test by its count.
+                        foreach (var (piece, index) in output.Chunk(output.Length / Rekeys).Select((piece, index) => (piece, index)))
+                        {
+
+                            await context.WriteAsync(piece, ct);
+
+                            var patience = Stopwatch.StartNew();
+                            while (audit.Events.OfType<RekeyedEvent>().Count() <= index && patience.Elapsed < TimeSpan.FromSeconds(5))
+                                await Task.Delay(5, ct);
+
+                        }
+
+                        return 0;
+
+                    },
                     RekeyLimits    = ServerStarts ? new SshRekeyLimits { DataVolume = 64 * 1024, Interval = null } : null
                 });
 
@@ -122,23 +148,16 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
                 // The last rekey's audit record is written as the exchange ends, which may be just after ssh
                 // has read its output; give it a moment rather than racing it.
                 var deadline = DateTimeOffset.UtcNow.AddSeconds(5);
-                while (audit.Events.OfType<RekeyedEvent>().Count() < 8 && DateTimeOffset.UtcNow < deadline)
+                while (audit.Events.OfType<RekeyedEvent>().Count() < Rekeys && DateTimeOffset.UtcNow < deadline)
                     await Task.Delay(50, CancellationToken);
 
                 var rekeys = audit.Events.OfType<RekeyedEvent>().Count();
                 TestContext.Out.WriteLine($"{received.Length} bytes, {rekeys} rekeys audited");
 
-                // Our server sends the data, so when it rekeys, its next packet waits for the exchange:
-                // its rekeys follow the bytes. When ssh rekeys, as it receives, whatever our server has
-                // in flight still arrives under the old key and counts towards it, and how much that is
-                // depends on the scheduler - a Windows runner managed 7 where 8 had been asked for. So
-                // that case asks for repetition, not for a number.
-                var expected = ServerStarts ? 8 : 3;
-
                 Assert.Multiple(() => {
                     Assert.That(client.ExitCode,      Is.EqualTo(0), $"ssh should succeed. ssh -v:\n{stderr}");
                     Assert.That(received.ToArray(),   Is.EqualTo(output), "every byte, in order, across the rekeys");
-                    Assert.That(rekeys,               Is.GreaterThanOrEqualTo(expected), $"two megabytes at 64 KiB a key are many rekeys. ssh -v:\n{stderr}");
+                    Assert.That(rekeys,               Is.GreaterThanOrEqualTo(Rekeys), $"{Rekeys} times 256 KiB at 64 KiB a key are at least as many rekeys. ssh -v:\n{stderr}");
                 });
 
             }

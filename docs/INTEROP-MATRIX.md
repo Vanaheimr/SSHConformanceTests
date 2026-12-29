@@ -1,7 +1,7 @@
 # HermodSSH — interoperability matrix
 
 Generated from the interop test run — do not edit by hand.
-Run at 2026-12-28 18:05:26 UTC.
+Run at 2026-12-29 18:45:58 UTC.
 
 ## Summary
 

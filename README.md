@@ -12,7 +12,7 @@ Both roles come from one code base and cover the protocol end to end — transpo
 connection layer, SFTP v3 and forwarding. Every commit is checked against **fourteen independent SSH
 implementations**, and a nightly adds three repeat runs and OpenSSH from 8.9 to its newest release. The few things still open are listed in one place,
 [PLAN.md §0](PLAN.md#0-status--open-work); the full design and the interoperability test program live
-in the rest of [PLAN.md](PLAN.md), repository conventions in [CLAUDE.md](CLAUDE.md).
+in the rest of [PLAN.md](PLAN.md), repository conventions, for people and coding agents alike, in [AGENTS.md](AGENTS.md).
 
 ## Interoperability
 
