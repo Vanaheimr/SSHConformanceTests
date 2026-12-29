@@ -105,6 +105,7 @@ assembly. This repository is the harness around it: demo CLI, benchmarks and the
 | `libs/Hermod`                  | Vanaheimr Hermod submodule (SSH, DNS, TCP, PKI, logging; BouncyCastle) |
 | `libs/Styx`                    | Vanaheimr Styx submodule (base utilities; BouncyCastle)         |
 | `libs/MetrologicalCBOR.NET`    | MetrologicalCBOR.NET submodule: CBOR for measured values, which Styx references as its sibling |
+| `libs/TOTP.NET`                | TOTP.NET submodule: the core of Hermod's one-time password, which Hermod references as its sibling |
 | [`libs/SSHTOTPTool`](https://github.com/Vanaheimr/SSHTOTPTool) | `hermod-ssh-totp` submodule: Hermod's one-time password for an unmodified OpenSSH (`pam_exec` / `SSH_ASKPASS`), built against `libs/Hermod` |
 
 ## Build & test
