@@ -475,7 +475,7 @@ fail without the fix and a control proving the permitted case still works.
     declares 1.85, no longer resolves (crypto-bigint and ctutils need 1.87). So this is the first peer
     whose compiler does not come from the distribution: `rust-toolchain.toml` pins Rust 1.98.1, which
     `setup-wsl.sh` installs through a rustup that is already there or Debian's `rustup` package, and
-    `Cargo.lock` pins Russh (0.66.1 since 2026-12-28), russh-sftp 4.0.0 and every other crate, fetched
+    `Cargo.lock` pins Russh (0.66.2 since 2026-12-29), russh-sftp 4.0.0 and every other crate, fetched
     from crates.io like the Go module. The build takes about a minute the first time; its target directory
     outlives the run.
 - ✅ **JSch, against our server** (2026-11-26) - the other Java lineage, and the more widely embedded

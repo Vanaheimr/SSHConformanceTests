@@ -44,10 +44,10 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
     /// </para>
     ///
     /// <para>
-    /// The peer is a small Rust program in <c>interop/russh/</c>, built on demand from crates.io and
-    /// pinned by its <c>Cargo.lock</c> to Russh 0.66.1 and russh-sftp 4.0.0: natively on Windows with a
-    /// cargo on the PATH, otherwise inside WSL. Russh needs Rust 1.89, newer than Debian 13 ships, so the
-    /// compiler comes from rustup, pinned by <c>rust-toolchain.toml</c>. The peer plays both roles: a
+    /// The peer is a small Rust program in <c>interop/russh/</c>, built on demand from crates.io, with
+    /// Russh, russh-sftp and every other crate as its <c>Cargo.lock</c> pins them: natively on Windows
+    /// with a cargo on the PATH, otherwise inside WSL. Russh needs Rust 1.89, newer than Debian 13 ships,
+    /// so the compiler comes from rustup, pinned by <c>rust-toolchain.toml</c>. The peer plays both roles: a
     /// client that speaks the JSON contract of <see cref="PeerPlatform.RunPeerAsync"/>, and a server that
     /// answers <c>exec</c> and serves SFTP
     /// through russh-sftp. Both read the key files our generator wrote with no conversion step.

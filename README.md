@@ -36,11 +36,11 @@ but Dropbear and TinySSH — and AsyncSSH's for authentication, certificates and
 | **Paramiko** | 5.1.0 | their client → our server | classical key exchange, exec, SFTP, host-key refusal, **clean failure when no algorithm is shared** | no post-quantum support exists in Paramiko to test |
 | **SSH.NET** | 2026.0.0 | their client → our server (**in-process**) | ML-KEM negotiation, exec, SFTP, host-key refusal, several sessions on one connection | certificates |
 | **TinySSH** | 20250501 | **our client** → their server | `sntrup761x25519-sha512@openssh.com` and `curve25519-sha256` on the most minimal server there is, host-key verification | authentication: TinySSH only reads the real `~/.ssh/authorized_keys`, and no test may write a usable key into a developer's account |
-| **Go `x/crypto/ssh`** | v0.59.0 | their client → our server | post-quantum `mlkem768x25519-sha256`, exec + exit status, **certificates**, host-key refusal, SFTP through `pkg/sftp` with 64 requests in flight | — |
+| **Go `x/crypto/ssh`** | v0.62.0 | their client → our server | post-quantum `mlkem768x25519-sha256`, exec + exit status, **certificates**, host-key refusal, SFTP through `pkg/sftp` with 64 requests in flight | — |
 | **curl / libssh2** | 8.14.1 / 1.11.1 | their client → our server | SFTP upload + download byte-for-byte, host-key pinning via `--hostpubsha256` | no exec — curl speaks SFTP, not sessions |
 | **libssh** | 0.11.5 | **both** | 7 key exchanges, every key type as host key and as user key, exec, SFTP, host-key refusal | no post-quantum key exchange in Debian's build |
 | **Apache MINA SSHD** | 2.13.2 | **both** | 8 key exchanges incl. sntrup761, ciphers and MACs, every key type, exec, SFTP, host-key refusal | certificates |
-| **Russh** | 0.66.1 | **both** | 8 key exchanges incl. ML-KEM, ciphers and MACs, every key type, exec, SFTP, host-key refusal | certificates |
+| **Russh** | 0.66.2 | **both** | 8 key exchanges incl. ML-KEM, ciphers and MACs, every key type, exec, SFTP, host-key refusal | certificates |
 | **JSch** | 0.2.19 | their client → our server | 8 key exchanges incl. sntrup761, ciphers and MACs, every key type, exec, SFTP, host-key refusal | JSch is a client only |
 | **wolfSSH** | 1.6.0 | **both** | 7 key exchanges, AES-GCM, every key type, exec, SFTP, host-key refusal | AES-CTR and post-quantum: not shared with, or not in, wolfSSH on Debian's wolfSSL |
 
