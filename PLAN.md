@@ -23,8 +23,8 @@ is kept in [Appendix A](#appendix-a--build-journal-m1m4).
 | Hardening (M9) | ✅ — the version spread runs from OpenSSH 8.9 to the newest upstream release (§0.3) |
 | Demo CLI, benchmarks (M10) | 🔶 — done except NuGet packaging (deferred by decision, §13) |
 
-**Measured 2026-12-29** with Hermod `5036b940` and Styx `912fe0bb`, in a local `debian:13` container set up as
-the CI's Debian leg: the conformance suite **447 of 447, none skipped** - **438 interop checks against 19
+**Measured 2026-12-30** with Hermod `909a4271` and Styx `a47587d9`, in a local `debian:13` container set up as
+the CI's Debian leg: the conformance suite **449 of 449, none skipped** - **440 interop checks against 19
 peers** ([matrix](docs/INTEROP-MATRIX.md), from that run) and the demo-CLI tests.
 
 **Measured 2026-11-27** at `3ba88fd` (Hermod `daa99904`): Hermod's whole suite **8095 of 8096** green (the
@@ -389,6 +389,17 @@ fail without the fix and a control proving the permitted case still works.
   tunnel's `ChannelOpenedEvent` names its target. Found on the way: a connection that was lost, rather than
   closed, left its `-R` ports open for as long as the process lived. Hermetic in `NothingUnrecordedTests`,
   `RemoteForwardAuditTests` and `FailedSessionTests`.
+- ✅ **A tunnel is confirmed once its target is connected to** (Hermod PR #572, 2026-12-30). Before, the
+  channel opened and ended at once where the target could not be reached, unaudited. Now our server refuses
+  it with "connect failed" (RFC 4254 §5.1, reason 2), as sshd does, and our client refuses the channels of
+  `-R` the same way; why it failed is in the audit alone (`TunnelRequestedEvent` before anything is
+  connected to, then `ChannelOpenedEvent` or `TunnelFailedEvent`). A name that does not resolve stays
+  "administratively prohibited", so nobody can probe internal DNS with it. The answer is given beside the
+  multiplexer's receive loop, 256 at most: a slow name used to hold up the whole connection for five
+  seconds. A name is resolved once, and what the policy allowed is what is connected to. Hermetic in
+  `ConnectFirstTests`; against OpenSSH in both roles in `OpenSshForwardingInteropTests` and
+  `OpenSshServerInteropTests`. Not tested: the 15 second connect timeout, and a server stopping or a
+  connection lost during the connect itself.
 - ⬜ **SFTP in the audit.** `SftpOperationEvent` exists and is never raised: the audit says that a session
   asked for SFTP, not what it read, wrote or deleted. Neither are `AuthAttemptEvent`, `AuthorizedEvent`,
   `HostKeyAcceptedEvent` and `HostKeyRejectedEvent`.
@@ -646,11 +657,10 @@ fail without the fix and a control proving the permitted case still works.
 
 - ⬜ **ChaCha20-first** as the default cipher versus AES-GCM on AES-NI hardware, and whether a vectorised
   ChaCha20 is worth it (M10 row, §12).
-- ⬜ **What a client sees when a tunnel's target cannot be reached** - today the channel opens and ends at
-  once, unaudited. Proposed: connect first and confirm the channel then, or refuse it with "connect failed"
-  (RFC 4254 §5.1, reason 2) and leave the detail to the audit; outside the multiplexer's receive loop, which
-  a slow target would otherwise hold up. The other three questions of Hermod PR #547 were decided with
-  Hermod PR #562 (§0.2): the older relays are removed, `-R` is audited, and nothing is granted unrecorded.
+- ✅ **What a client sees when a tunnel's target cannot be reached** - decided and done with Hermod PR #572
+  (§0.2): "connect failed", the detail in the audit alone. The other three questions of Hermod PR #547 were
+  decided with Hermod PR #562: the older relays are removed, `-R` is audited, and nothing is granted
+  unrecorded.
 - ⬜ **NuGet packaging** — deferred; the SSH code ships inside the Hermod assembly (§13, decision 2).
 - ⬜ **Branch protection for admins** (`enforce_admins`): direct pushes to `master` currently bypass the
   required checks and are tested only after the fact (§11.6).

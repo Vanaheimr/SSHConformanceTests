@@ -433,6 +433,59 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
 
         #endregion
 
+        #region RealOpenSshClient_IsToldThatTheTargetCannotBeReached
+
+        /// <summary>
+        /// <c>ssh -L</c> to a port nobody listens on: our server refuses the channel with "connect failed"
+        /// (RFC 4254 §5.1, reason 2), as sshd does, and the real client says so. Were the channel opened and
+        /// closed at once, <c>ssh</c> would say nothing. The connection goes on: another forward still works.
+        /// </summary>
+        [Test]
+        [CancelAfter(45000)]
+        public async Task RealOpenSshClient_IsToldThatTheTargetCannotBeReached(CancellationToken CancellationToken)
+        {
+
+            using var echo   = new EchoService();
+            var entryPort    = FreeLoopbackPort();
+            var deadEntry    = FreeLoopbackPort();
+            var closedPort   = FreeLoopbackPort();
+
+            await RunAsync([ "-L", $"127.0.0.1:{entryPort}:127.0.0.1:{echo.Port}",
+                             "-L", $"127.0.0.1:{deadEntry}:127.0.0.1:{closedPort}" ], async (ssh, stderr) => {
+
+                // Both entries listen once the first one answers.
+                Assert.That(await AskThroughAsync(entryPort, ssh, CancellationToken), Is.EqualTo("pong:ping"));
+
+                using (var client = new System.Net.Sockets.TcpClient())
+                {
+
+                    await client.ConnectAsync(System.Net.IPAddress.Loopback, deadEntry, CancellationToken);
+
+                    var read = 0;
+                    try { read = await client.GetStream().ReadAsync(new Byte[1], CancellationToken); }
+                    catch (IOException) { }
+
+                    Assert.That(read, Is.Zero, "nothing can come from a port nobody listens on");
+
+                }
+
+                var deadline = DateTimeOffset.UtcNow.AddSeconds(10);
+
+                while (!stderr().Contains("open failed: connect failed: connect failed"))
+                {
+                    if (DateTimeOffset.UtcNow >= deadline)
+                        throw new AssertionException("ssh never said that the target could not be reached.");
+                    await Task.Delay(100, CancellationToken);
+                }
+
+                Assert.That(await AskThroughAsync(entryPort, ssh, CancellationToken), Is.EqualTo("pong:ping"), "the connection goes on");
+
+            }, CancellationToken);
+
+        }
+
+        #endregion
+
         #region RealOpenSshClient_HalfCloses_ThroughOurServer
 
         /// <summary>

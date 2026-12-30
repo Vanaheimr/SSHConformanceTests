@@ -19,7 +19,7 @@ in the rest of [PLAN.md](PLAN.md), repository conventions, for people and coding
 Every feature has to work against implementations that share no code with ours. Fourteen independent
 SSH implementations do, and five more programs that touch SSH from one side: OpenSSL's key files,
 `ncclient`'s NETCONF, Python's `websockets`, and the forward proxies Squid and tinyproxy. Together
-**438 checks pass, none fail**; the generated per-test detail is in
+**440 checks pass, none fail**; the generated per-test detail is in
 [docs/INTEROP-MATRIX.md](docs/INTEROP-MATRIX.md). What is *not* covered is listed just as plainly,
 because a matrix that only shows green teaches nothing.
 
@@ -46,7 +46,7 @@ but Dropbear and TinySSH — and AsyncSSH's for authentication, certificates and
 
 *Every key type* is Ed25519, ECDSA on P-256, P-384 and P-521, and RSA with SHA-2.
 
-**Where it runs.** The Debian CI leg provisions every peer and runs the whole suite — 447 checks, the
+**Where it runs.** The Debian CI leg provisions every peer and runs the whole suite — 449 checks, the
 demo CLI's included — on every commit, with nothing skipped. The Windows leg runs the peers that need no
 Linux, Windows' own OpenSSH among them. The nightly repeats both three times, runs the OpenSSH checks
 against 8.9p1, 9.6p1, 9.9p1 and the newest upstream release (10.6p2 at the time of writing), and runs
