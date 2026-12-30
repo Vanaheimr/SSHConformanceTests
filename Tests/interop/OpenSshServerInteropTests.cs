@@ -770,6 +770,65 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
 
         #endregion
 
+        #region OurClient_AndRealOpenSshServer_TellEachOther_ThatATargetCannotBeReached
+
+        /// <summary>
+        /// A tunnel to a port nobody listens on, both ways. With <c>-L</c> sshd refuses the channel with
+        /// "connect failed" (RFC 4254 §5.1, reason 2), and our client passes that on - the answer our own
+        /// server gives, too. With <c>-R</c> it is our client that refuses, and sshd that logs it and lets go
+        /// of whoever connected on its side. The connection survives both.
+        /// </summary>
+        [Test]
+        [CancelAfter(120000)]
+        public async Task OurClient_AndRealOpenSshServer_TellEachOther_ThatATargetCannotBeReached(CancellationToken CancellationToken)
+        {
+
+            var daemon = await StartSshdAsync(CancellationToken);
+            var user   = await WhoAsync(CancellationToken);
+
+            // One that was free a moment ago. Port 1, tcpmux, is as closed where sshd runs.
+            var target = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);
+            target.Start();
+            var closed = IPPort.Parse(((System.Net.IPEndPoint) target.LocalEndpoint).Port);
+            target.Stop();
+
+            try
+            {
+
+                await using var client = await SSHClient.Connect(
+                                             "127.0.0.1",
+                                             IPPort.Parse(daemon.Port),
+                                             new SSHClientOptions {
+                                                 Username      = User_Id.Parse(user),
+                                                 Credentials   = [ daemon.UserKey ],
+                                                 VerifyHostKey = blob => blob.AsSpan().SequenceEqual(daemon.HostKeyBlob)
+                                             },
+                                             CancellationToken);
+
+                var refusal = await Assert.ThrowsAsync<SshChannelOpenException>(async () => await client.OpenTCPStream("127.0.0.1", IPPort.Parse(1), CancellationToken));
+
+                Assert.That(refusal!.Reason, Is.EqualTo(SshChannelOpenException.ConnectFailed), $"sshd said: {refusal.Message}\n{daemon.Server.Output}");
+
+                await using var forward = await client.RequestRemoteForward("127.0.0.1", IPPort.Auto, "127.0.0.1", closed, CancellationToken);
+
+                // It connects, for sshd listens, and reads the end of it: "timeout" would end it with 124.
+                var asked = await client.Execute($"timeout 10 bash -c 'cat < /dev/tcp/127.0.0.1/{forward.BoundPort}'; echo ended $?", CancellationToken);
+
+                Assert.Multiple(() => {
+                    Assert.That(asked.StandardOutput,   Does.StartWith("ended ").And.Not.Contain("124"),          "sshd let go of whoever connected");
+                    Assert.That(daemon.Server.Output,   Does.Contain("open failed: connect failed: connect failed"), "sshd logs what our client answered");
+                });
+
+            }
+            finally
+            {
+                await StopAsync(daemon);
+            }
+
+        }
+
+        #endregion
+
         #region OurClient_SeesRemoteExitStatus_FromRealOpenSshServer
 
         /// <summary>

@@ -1,11 +1,11 @@
 # HermodSSH — interoperability matrix
 
 Generated from the interop test run — do not edit by hand.
-Run at 2026-12-29 18:45:58 UTC.
+Run at 2026-12-30 00:31:55 UTC.
 
 ## Summary
 
-**438 passed · 0 failed · 0 not exercised** across 19 peer(s).
+**440 passed · 0 failed · 0 not exercised** across 19 peer(s).
 
 > Every interop test passed.
 
@@ -21,8 +21,8 @@ Run at 2026-12-29 18:45:58 UTC.
 | Host-key verification | ✅ 8 | ✅ 1 | ✅ 2 | ✅ 1 | ✅ 7 | ✅ 3 | – | ✅ 1 | ✅ 1 | ✅ 8 | ✅ 1 | – | ✅ 1 | ✅ 1 | ✅ 8 | – | – | – | ✅ 8 |
 | Key formats (openssh-key-v1, PEM) | – | – | ✅ 1 | – | – | ✅ 18 | ✅ 2 | – | ✅ 1 | – | – | – | – | – | – | – | – | – | – |
 | NETCONF (RFC 6242) | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✅ 2 | – | – | – |
-| Other | – | ✅ 19 | – | – | – | ✅ 5 | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| Port forwarding | – | – | – | – | – | ✅ 13 | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| Other | – | ✅ 19 | – | – | – | ✅ 6 | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| Port forwarding | – | – | – | – | – | ✅ 14 | – | – | – | – | – | – | – | – | – | – | – | – | – |
 | Remote command execution | ✅ 4 | ✅ 2 | ✅ 4 | ✅ 2 | ✅ 2 | ✅ 4 | – | ✅ 2 | ✅ 2 | ✅ 4 | ✅ 3 | – | – | – | ✅ 4 | – | – | – | ✅ 4 |
 | SFTP | ✅ 2 | ✅ 1 | ✅ 1 | ✅ 1 | ✅ 1 | ✅ 6 | – | ✅ 1 | ✅ 1 | ✅ 2 | ✅ 1 | – | – | ✅ 1 | ✅ 2 | – | – | – | ✅ 2 |
 | SSH over WebSocket | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✅ 8 | – |
@@ -228,6 +228,7 @@ Run at 2026-12-29 18:45:58 UTC.
 - ✅ `WeLoad_SshKeygenKeys_Unencrypted("ecdsa")` — Key formats (openssh-key-v1, PEM)
 - ✅ `WeLoad_SshKeygenKeys_Unencrypted("ed25519")` — Key formats (openssh-key-v1, PEM)
 - ✅ `WeLoad_SshKeygenKeys_Unencrypted("rsa")` — Key formats (openssh-key-v1, PEM)
+- ✅ `OurClient_AndRealOpenSshServer_TellEachOther_ThatATargetCannotBeReached` — Other
 - ✅ `OurClient_AnswersTheToken_ToRealSshdWithTheToolInItsPamStack` — Other
 - ✅ `RealSshClient_AndRealSshd_BothWithTheTool` — Other
 - ✅ `RealSshClient_IsRefusedTheAdminConsole_WithoutTheGrant` — Other
@@ -241,6 +242,7 @@ Run at 2026-12-29 18:45:58 UTC.
 - ✅ `OurClient_RemoteForwards_OnAnAllocatedPort_ThroughRealOpenSshServer("localhost")` — Port forwarding
 - ✅ `RealOpenSshClient_HalfCloses_ThroughOurServer("-L")` — Port forwarding
 - ✅ `RealOpenSshClient_HalfCloses_ThroughOurServer("-R")` — Port forwarding
+- ✅ `RealOpenSshClient_IsToldThatTheTargetCannotBeReached` — Port forwarding
 - ✅ `RealOpenSshClient_LocalForwards_ThroughOurServer` — Port forwarding
 - ✅ `RealOpenSshClient_RemoteForwards_OnAnAllocatedPort` — Port forwarding
 - ✅ `RealOpenSshClient_RemoteForwards_ThroughOurServer(127.0.0.1)` — Port forwarding
