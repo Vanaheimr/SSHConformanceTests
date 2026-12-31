@@ -414,8 +414,13 @@ fail without the fix and a control proving the permitted case still works.
 - ✅ **An SFTP session ends with an exit-status** (Hermod `f2a4b4a0`, 2026-12-30). Without one, OpenSSH's `scp`
   ended with 1 however well the copy went. Hermetic in `SftpSessionsTests`, with the real `scp` in
   `OpenSshSftpAuditInteropTests`.
-- ⬜ **Audit events that are never raised:** `AuthAttemptEvent`, `AuthorizedEvent`, `HostKeyAcceptedEvent` and
-  `HostKeyRejectedEvent`.
+- ✅ **No audit event is left that is never raised** (Hermod PR #589, 2026-12-31). `HostKeyAcceptedEvent` and
+  `HostKeyRejectedEvent` are raised by a client given an `SSHClientOptions.AuditSink`: which key the server
+  showed, what the trust in it rests on, or why it was rejected, for jump hosts too. An accepted key that
+  cannot be recorded is not signed in to. `AuthAttemptEvent` and `AuthorizedEvent` are removed: what they
+  were for is in `AuthMethodSucceededEvent` and `AuthMethodFailedEvent`. Hermetic in `HostKeyAuditTests`; with
+  a real `sshd`, `ssh-keyscan`'s `known_hosts` and `ssh-keygen`'s fingerprints in `OpenSshServerInteropTests`.
+  Nothing else a client does is recorded, and `SshTransport` and `SshProxyJump` take no sink.
 
 ### 0.3 Conformance & interoperability
 

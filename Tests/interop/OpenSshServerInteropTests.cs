@@ -341,6 +341,158 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
 
         #endregion
 
+        #region OurClient_RecordsTheHostKey_OfRealOpenSshServer
+
+        /// <summary>
+        /// Which host key our client met, in its own audit and in OpenSSH's words: trusted because
+        /// <c>ssh-keyscan</c> put it into a (hashed) <c>known_hosts</c>, or because an <c>@cert-authority</c>
+        /// line names the CA of its host certificate - and named by the fingerprint <c>ssh-keygen -l</c>
+        /// prints, which is what an operator has to compare it with.
+        /// </summary>
+        [Test]
+        [CancelAfter(120000)]
+        [TestCase(false, TestName = "OurClient_RecordsTheHostKey_OfRealOpenSshServer(ssh-keyscan)")]
+        [TestCase(true,  TestName = "OurClient_RecordsTheHostKey_OfRealOpenSshServer(host certificate)")]
+        public async Task OurClient_RecordsTheHostKey_OfRealOpenSshServer(Boolean WithHostCertificate, CancellationToken CancellationToken)
+        {
+
+            var daemon = await StartSshdAsync(CancellationToken, WithHostCertificate: WithHostCertificate);
+            var user   = await WhoAsync(CancellationToken);
+
+            try
+            {
+
+                var knownHosts = WithHostCertificate
+                                     ? $"@cert-authority [127.0.0.1]:{daemon.Port} {await OutputOfAsync(CancellationToken, "cat", $"{daemon.WslRoot}/ca.pub")}"
+                                     : await OutputOfAsync(CancellationToken, "ssh-keyscan", "-H", "-t", "ed25519", "-p", daemon.Port.ToString(), "127.0.0.1");
+
+                var audit      = new CollectingAuditSink();
+
+                await using var client = await SSHClient.Connect(
+                                             "127.0.0.1",
+                                             IPPort.Parse(daemon.Port),
+                                             new SSHClientOptions {
+                                                 Username       = User_Id.Parse(user),
+                                                 Credentials    = [ daemon.UserKey ],
+                                                 VerifyHostKey  = HostKeyPolicy.Pin().OrKnownHosts(KnownHostsFile.Parse(knownHosts)).ForHost("127.0.0.1", IPPort.Parse(daemon.Port)),
+                                                 AuditSink      = audit
+                                             },
+                                             CancellationToken);
+
+                Assert.That((await client.Execute($"echo {Marker}", CancellationToken)).StandardOutput, Does.Contain(Marker), daemon.Server.Output);
+
+                var accepted     = (HostKeyAcceptedEvent) audit.Events.Single();
+                var fingerprint  = await FingerprintAsync(daemon, WithHostCertificate ? "hostkey-cert.pub" : "hostkey.pub", CancellationToken);
+                var authority    = WithHostCertificate ? await FingerprintAsync(daemon, "ca.pub", CancellationToken) : null;
+
+                Assert.Multiple(() => {
+                    Assert.That(accepted.TrustSource,           Is.EqualTo("known_hosts"));
+                    Assert.That(accepted.Fingerprint,           Is.EqualTo(fingerprint), "as ssh-keygen -l names it");
+                    Assert.That(accepted.CertificateAuthority,  Is.EqualTo(authority));
+                    Assert.That(accepted.PeerEndpoint,          Is.EqualTo($"127.0.0.1:{daemon.Port}"));
+                });
+
+            }
+            finally
+            {
+                await StopAsync(daemon);
+            }
+
+        }
+
+        #endregion
+
+        #region OurClient_RecordsAChangedHostKey_AndTellsRealOpenSshServerNothing
+
+        /// <summary>
+        /// A host known by another key: the audit says so, and sshd's log that nobody asked it for anything -
+        /// not even with a user name.
+        /// </summary>
+        [Test]
+        [CancelAfter(120000)]
+        public async Task OurClient_RecordsAChangedHostKey_AndTellsRealOpenSshServerNothing(CancellationToken CancellationToken)
+        {
+
+            // sshd logs every authentication request at DEBUG1.
+            const String request  = "userauth-request for user";
+
+            var daemon  = await StartSshdAsync(CancellationToken, ExtraOptions: "-o LogLevel=DEBUG");
+            var user    = await WhoAsync(CancellationToken);
+
+            try
+            {
+
+                var port     = IPPort.Parse(daemon.Port);
+                var before   = SshPublicKey.FromHostKey(SshHostKey.GenerateEd25519()).ToAuthorizedKeyLine();
+                var audit    = new CollectingAuditSink();
+                var options  = new SSHClientOptions {
+                                   Username       = User_Id.Parse(user),
+                                   Credentials    = [ daemon.UserKey ],
+                                   VerifyHostKey  = HostKeyPolicy.Pin().OrKnownHosts(KnownHostsFile.Parse($"[127.0.0.1]:{port} {before}\n")).ForHost("127.0.0.1", port),
+                                   AuditSink      = audit
+                               };
+
+                await Assert.ThatAsync(async () => { await using var client = await SSHClient.Connect("127.0.0.1", port, options, CancellationToken); },
+                                       Throws.TypeOf<SshHostKeyRejectedException>());
+
+                // sshd has seen the end of that connection, so nothing of it is still on its way to the log.
+                await LoggedAsync(daemon, "Connection (closed|reset) by .*preauth", CancellationToken);
+
+                var rejected     = (HostKeyRejectedEvent) audit.Events.Single();
+                var fingerprint  = await FingerprintAsync(daemon, "hostkey.pub", CancellationToken);
+
+                Assert.Multiple(() => {
+                    Assert.That(rejected.Reason,       Is.EqualTo("known_hosts: the host is known by another key"));
+                    Assert.That(rejected.Fingerprint,  Is.EqualTo(fingerprint));
+                    Assert.That(daemon.Server.Output,  Does.Not.Contain(request));
+                });
+
+                // The log would have shown it: the same client, told the right key.
+                await using (await SSHClient.Connect("127.0.0.1", port, options with { VerifyHostKey = blob => blob.AsSpan().SequenceEqual(daemon.HostKeyBlob) }, CancellationToken))
+                    await LoggedAsync(daemon, request, CancellationToken);
+
+            }
+            finally
+            {
+                await StopAsync(daemon);
+            }
+
+        }
+
+        private static async Task LoggedAsync(Daemon Daemon, String Pattern, CancellationToken CancellationToken)
+        {
+
+            var deadline = DateTimeOffset.UtcNow.AddSeconds(15);
+
+            while (!Regex.IsMatch(Daemon.Server.Output, Pattern))
+            {
+
+                if (DateTimeOffset.UtcNow > deadline)
+                    Assert.Fail($"sshd did not log '{Pattern}':\n{Daemon.Server.Output}");
+
+                await Task.Delay(50, CancellationToken);
+
+            }
+
+        }
+
+        // "256 SHA256:… comment (ED25519)"
+        private static async Task<String> FingerprintAsync(Daemon Daemon, String KeyFile, CancellationToken CancellationToken)
+            => (await OutputOfAsync(CancellationToken, "ssh-keygen", "-l", "-E", "sha256", "-f", $"{Daemon.WslRoot}/{KeyFile}")).Split(' ')[1];
+
+        private static async Task<String> OutputOfAsync(CancellationToken CancellationToken, params String[] Command)
+        {
+
+            var (exitCode, output, error) = await WslInterop.RunAsync([ "-e", .. Command ], CancellationToken);
+
+            Assert.That(exitCode, Is.Zero, $"{String.Join(' ', Command)}: {error}");
+
+            return output;
+
+        }
+
+        #endregion
+
         #region OurClient_AuthenticatesWithTwoKeys_AgainstRealOpenSshServer
 
         /// <summary>
