@@ -27,6 +27,11 @@ is kept in [Appendix A](#appendix-a--build-journal-m1m4).
 the CI's Debian leg: the conformance suite **449 of 449, none skipped** - **440 interop checks against 19
 peers** ([matrix](docs/INTEROP-MATRIX.md), from that run) and the demo-CLI tests.
 
+**Measured 2026-12-31** with Hermod `5af6a1f3` and Styx `677bee7a`, natively in WSL (Debian 13) and not in
+that container: of **452** checks 329 passed and none failed; 123 were skipped, because Apache MINA SSHD,
+JSch and wolfSSH are not installed there and two TOTP checks need root. On Windows, without the Linux
+peers, 146 passed, none failed, and 306 were skipped.
+
 **Measured 2026-11-27** at `3ba88fd` (Hermod `daa99904`): Hermod's whole suite **8095 of 8096** green (the
 one skip is outside SSH: `TOTPVectorTests.RejectsInvalidInput(length-fractional)`, a vector the typed C#
 API cannot express, so it is rejected by construction); the conformance suite **391 of 391, none
@@ -400,9 +405,21 @@ fail without the fix and a control proving the permitted case still works.
   `ConnectFirstTests`; against OpenSSH in both roles in `OpenSshForwardingInteropTests` and
   `OpenSshServerInteropTests`. Not tested: the 15 second connect timeout, and a server stopping or a
   connection lost during the connect itself.
-- ⬜ **SFTP in the audit.** `SftpOperationEvent` exists and is never raised: the audit says that a session
-  asked for SFTP, not what it read, wrote or deleted. Neither are `AuthAttemptEvent`, `AuthorizedEvent`,
-  `HostKeyAcceptedEvent` and `HostKeyRejectedEvent`.
+- ✅ **SFTP in the audit** (Hermod PR #583, 2026-12-31). The audit said that a session asked for SFTP, not
+  what it read, wrote or deleted. Now each operation is recorded before it is carried out
+  (`SftpRequestedEvent`) and refused where the sink throws, and recorded again with how it ended
+  (`SftpOperationEvent`), a file's `close` with the bytes read and written. What a profile or a quota
+  refuses is a `PolicyDeniedEvent`; a path of more than 4096 characters is refused. `stat` and its like are
+  recorded only where the file system denies them. Hermetic in `SftpAuditTests`; what OpenSSH's own `sftp`
+  and `scp` leave in the audit in `OpenSshSftpAuditInteropTests`. Not measured: what it costs in throughput.
+- ✅ **A refused upload deleted the file already there** (Hermod PR #583, 2026-12-31): with `MaxFileCount`
+  reached, an upload or a symlink over an existing path was refused, and the path removed with it.
+  Hermetic in `SftpQuotaLoopbackTests`.
+- ✅ **An SFTP session ends with an exit-status** (Hermod `f2a4b4a0`, 2026-12-30). Without one, OpenSSH's `scp`
+  ended with 1 however well the copy went. Hermetic in `SftpSessionsTests`, with the real `scp` in
+  `OpenSshSftpAuditInteropTests`.
+- ⬜ **Audit events that are never raised:** `AuthAttemptEvent`, `AuthorizedEvent`, `HostKeyAcceptedEvent` and
+  `HostKeyRejectedEvent`.
 
 ### 0.3 Conformance & interoperability
 
