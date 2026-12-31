@@ -1,11 +1,11 @@
 # HermodSSH — interoperability matrix
 
 Generated from the interop test run — do not edit by hand.
-Run at 2026-12-30 00:31:55 UTC.
+Run at 2026-12-31 02:23:57 UTC.
 
 ## Summary
 
-**440 passed · 0 failed · 0 not exercised** across 19 peer(s).
+**443 passed · 0 failed · 0 not exercised** across 19 peer(s).
 
 > Every interop test passed.
 
@@ -24,7 +24,7 @@ Run at 2026-12-30 00:31:55 UTC.
 | Other | – | ✅ 19 | – | – | – | ✅ 6 | – | – | – | – | – | – | – | – | – | – | – | – | – |
 | Port forwarding | – | – | – | – | – | ✅ 14 | – | – | – | – | – | – | – | – | – | – | – | – | – |
 | Remote command execution | ✅ 4 | ✅ 2 | ✅ 4 | ✅ 2 | ✅ 2 | ✅ 4 | – | ✅ 2 | ✅ 2 | ✅ 4 | ✅ 3 | – | – | – | ✅ 4 | – | – | – | ✅ 4 |
-| SFTP | ✅ 2 | ✅ 1 | ✅ 1 | ✅ 1 | ✅ 1 | ✅ 6 | – | ✅ 1 | ✅ 1 | ✅ 2 | ✅ 1 | – | – | ✅ 1 | ✅ 2 | – | – | – | ✅ 2 |
+| SFTP | ✅ 2 | ✅ 1 | ✅ 1 | ✅ 1 | ✅ 1 | ✅ 9 | – | ✅ 1 | ✅ 1 | ✅ 2 | ✅ 1 | – | – | ✅ 1 | ✅ 2 | – | – | – | ✅ 2 |
 | SSH over WebSocket | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✅ 8 | – |
 | SSH over WebSocket through a forward proxy | – | – | – | – | – | – | – | – | – | – | – | ✅ 9 | – | – | – | – | ✅ 7 | – | – |
 | SSHFP DNS records | – | – | – | – | – | ✅ 3 | – | – | – | – | – | – | – | – | – | – | – | – | – |
@@ -254,7 +254,10 @@ Run at 2026-12-30 00:31:55 UTC.
 - ✅ `RealOpenSshClient_RunsCommand_OnOurServer("hello",0)` — Remote command execution
 - ✅ `OurSftpClient_MakesSymlinksAndTruncates_WithRealSftpServer` — SFTP
 - ✅ `OurSftpClient_TransfersFiles_WithRealSftpServer` — SFTP
+- ✅ `RealScp_CopiesBothWays_AndIsAudited` — SFTP
 - ✅ `RealSftpClient_CopiesServerSide_AgainstOurServer` — SFTP
+- ✅ `RealSftpClient_IsRefused_WhatCannotBeRecorded` — SFTP
+- ✅ `RealSftpClient_LeavesItsTrace_InTheAudit` — SFTP
 - ✅ `RealSftpClient_MakesAndFollowsSymlinks_OnOurServer` — SFTP
 - ✅ `RealSftpClient_PreservesTimesAndSetsPermissions_OnOurServer` — SFTP
 - ✅ `RealSftpClient_PutsAndGets_AgainstOurServer` — SFTP
