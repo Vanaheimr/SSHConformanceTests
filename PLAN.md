@@ -23,14 +23,10 @@ is kept in [Appendix A](#appendix-a--build-journal-m1m4).
 | Hardening (M9) | ✅ — the version spread runs from OpenSSH 8.9 to the newest upstream release (§0.3) |
 | Demo CLI, benchmarks (M10) | 🔶 — done except NuGet packaging (deferred by decision, §13) |
 
-**Measured 2026-12-30** with Hermod `909a4271` and Styx `a47587d9`, in a local `debian:13` container set up as
-the CI's Debian leg: the conformance suite **449 of 449, none skipped** - **440 interop checks against 19
-peers** ([matrix](docs/INTEROP-MATRIX.md), from that run) and the demo-CLI tests.
-
-**Measured 2026-12-31** with Hermod `5af6a1f3` and Styx `677bee7a`, natively in WSL (Debian 13) and not in
-that container: of **452** checks 329 passed and none failed; 123 were skipped, because Apache MINA SSHD,
-JSch and wolfSSH are not installed there and two TOTP checks need root. On Windows, without the Linux
-peers, 146 passed, none failed, and 306 were skipped.
+**Measured 2026-12-31** with Hermod `5af6a1f3` and Styx `677bee7a`, on the CI's Debian leg (pull request
+#138): the conformance suite **452 of 452, none skipped** - **443 interop checks against 19 peers**
+([matrix](docs/INTEROP-MATRIX.md), from that run) and the demo-CLI tests. The `windows-latest` leg ran
+**285 of 452** and skipped 167.
 
 **Measured 2026-11-27** at `3ba88fd` (Hermod `daa99904`): Hermod's whole suite **8095 of 8096** green (the
 one skip is outside SSH: `TOTPVectorTests.RejectsInvalidInput(length-fractional)`, a vector the typed C#
