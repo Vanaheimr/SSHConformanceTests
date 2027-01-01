@@ -1,11 +1,11 @@
 # HermodSSH — interoperability matrix
 
 Generated from the interop test run — do not edit by hand.
-Run at 2026-12-31 02:23:57 UTC.
+Run at 2026-12-31 15:48:26 UTC.
 
 ## Summary
 
-**443 passed · 0 failed · 0 not exercised** across 19 peer(s).
+**446 passed · 0 failed · 0 not exercised** across 19 peer(s).
 
 > Every interop test passed.
 
@@ -15,10 +15,10 @@ Run at 2026-12-31 02:23:57 UTC.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Algorithm negotiation | – | – | – | – | – | – | – | ✅ 1 | – | – | ✅ 1 | – | – | – | – | – | – | – | – |
 | Authentication | ✅ 10 | ✅ 3 | – | – | ✅ 5 | ✅ 4 | – | – | – | ✅ 10 | – | – | – | – | ✅ 10 | – | – | – | ✅ 10 |
-| Certificates | – | ✅ 9 | – | ✅ 5 | – | ✅ 9 | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| Certificates | – | ✅ 9 | – | ✅ 5 | – | ✅ 10 | – | – | – | – | – | – | – | – | – | – | – | – | – |
 | Channel requests & flow control | – | – | – | – | – | ✅ 1 | – | – | ✅ 1 | – | – | – | – | – | – | – | – | – | – |
 | Host-key rotation (hostkeys-00) | – | – | – | – | – | ✅ 1 | – | – | – | – | – | – | – | – | – | – | – | – | – |
-| Host-key verification | ✅ 8 | ✅ 1 | ✅ 2 | ✅ 1 | ✅ 7 | ✅ 3 | – | ✅ 1 | ✅ 1 | ✅ 8 | ✅ 1 | – | ✅ 1 | ✅ 1 | ✅ 8 | – | – | – | ✅ 8 |
+| Host-key verification | ✅ 8 | ✅ 1 | ✅ 2 | ✅ 1 | ✅ 7 | ✅ 5 | – | ✅ 1 | ✅ 1 | ✅ 8 | ✅ 1 | – | ✅ 1 | ✅ 1 | ✅ 8 | – | – | – | ✅ 8 |
 | Key formats (openssh-key-v1, PEM) | – | – | ✅ 1 | – | – | ✅ 18 | ✅ 2 | – | ✅ 1 | – | – | – | – | – | – | – | – | – | – |
 | NETCONF (RFC 6242) | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✅ 2 | – | – | – |
 | Other | – | ✅ 19 | – | – | – | ✅ 6 | – | – | – | – | – | – | – | – | – | – | – | – | – |
@@ -197,6 +197,7 @@ Run at 2026-12-31 02:23:57 UTC.
 - ✅ `OurServer_AuthenticatesRealOpenSshClient_WithPublicKey("ed25519")` — Authentication
 - ✅ `OurServer_AuthenticatesRealOpenSshClient_WithPublicKey("rsa")` — Authentication
 - ✅ `OpenSsh_EmptyCertPrincipals_MatchNothingFrom_10_3` — Certificates
+- ✅ `OurClient_RecordsTheHostKey_OfRealOpenSshServer(host certificate)` — Certificates
 - ✅ `OurClient_VerifiesAnRsaHostCertificate_FromRealOpenSshServer("rsa-sha2-256-cert-v01@openssh.com")` — Certificates
 - ✅ `OurClient_VerifiesAnRsaHostCertificate_FromRealOpenSshServer("rsa-sha2-512-cert-v01@openssh.com")` — Certificates
 - ✅ `RealOpenSshClient_TrustingOurCa_AcceptsOurRsaHostCertificate("rsa-sha2-256-cert-v01@openssh.com")` — Certificates
@@ -207,6 +208,8 @@ Run at 2026-12-31 02:23:57 UTC.
 - ✅ `WeValidate_SshKeygenSignedCertificate` — Certificates
 - ✅ `OurClient_KeepAlive_IsAnsweredByRealOpenSshServer` — Channel requests & flow control
 - ✅ `RealOpenSshClient_LearnsOurRotatedInHostKey` — Host-key rotation (hostkeys-00)
+- ✅ `OurClient_RecordsAChangedHostKey_AndTellsRealOpenSshServerNothing` — Host-key verification
+- ✅ `OurClient_RecordsTheHostKey_OfRealOpenSshServer(ssh-keyscan)` — Host-key verification
 - ✅ `OurClient_RejectsAWrongOpenSshHostKey` — Host-key verification
 - ✅ `RealOpenSshClient_KnowingOnlyOurRsaHostKey_LogsIn` — Host-key verification
 - ✅ `RealSshKeyscan_GetsEveryHostKey` — Host-key verification
