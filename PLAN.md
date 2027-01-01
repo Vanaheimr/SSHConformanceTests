@@ -421,6 +421,14 @@ fail without the fix and a control proving the permitted case still works.
   were for is in `AuthMethodSucceededEvent` and `AuthMethodFailedEvent`. Hermetic in `HostKeyAuditTests`; with
   a real `sshd`, `ssh-keyscan`'s `known_hosts` and `ssh-keygen`'s fingerprints in `OpenSshServerInteropTests`.
   Nothing else a client does is recorded, and `SshTransport` and `SshProxyJump` take no sink.
+- ✅ **Closing ends, though the peer takes nothing more** (Hermod PR #591, 2027-01-01). Three waits had no
+  limit: the CLOSE of a message connection behind a message in flight (now `CloseTimeout`, 30 s without any
+  progress), the close of its channel, and the end of the SSH connection's own writer, which wrote what a
+  cancelled send had left (two seconds each, then the connection is cut). Hermetic in
+  `TransportSendAndCloseTests`, `SshMessageProtocolTests` and `SshChannelBindingTests`; in
+  `OpenSshServerInteropTests` with a real `sshd` that is stopped (`SIGSTOP`) in the middle of an upload.
+  Found through two macOS runs of Hermod's CI that stood still; what made the link stand there is not known.
+  A channel session closes its channels one after the other, so several that are stuck add up.
 
 ### 0.3 Conformance & interoperability
 

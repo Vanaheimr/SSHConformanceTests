@@ -18,6 +18,7 @@
 #region Usings
 
 using System.Buffers.Binary;
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -29,6 +30,7 @@ using org.GraphDefined.Vanaheimr.Hermod;
 using org.GraphDefined.Vanaheimr.Hermod.SSH;
 using org.GraphDefined.Vanaheimr.Hermod.SSH.Client;
 using org.GraphDefined.Vanaheimr.Hermod.SSH.SFTP;
+using org.GraphDefined.Vanaheimr.Hermod.WebSocket;
 
 #endregion
 
@@ -1219,6 +1221,207 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
             }
             finally
             {
+                await StopAsync(daemon);
+            }
+
+        }
+
+        #endregion
+
+        #region (private) a real sshd that takes nothing more
+
+        private const String SinkSubsystem      = "sink@test.open.charging.cloud";
+        private const String MessagesSubsystem  = "messages@test.open.charging.cloud";
+
+        /// <summary>
+        /// One subsystem that takes whatever it is sent, and one that is the server of Hermod's message
+        /// protocol as far as its WELCOME, and takes whatever comes after it. The shell of the latter stays,
+        /// and with it its stdout: where that is closed, sshd says EOF, and the message connection is over.
+        /// </summary>
+        private static IReadOnlyDictionary<String, String> TakingSubsystems
+        {
+            get
+            {
+
+                const String welcome = "{\"maxMessageSize\":67108864}";
+
+                return new Dictionary<String, String> {
+                           [SinkSubsystem]      = "exec cat > /dev/null\n",
+                           [MessagesSubsystem]  = $"printf '\\000\\000\\000\\{Convert.ToString(1 + welcome.Length, 8).PadLeft(3, '0')}\\002%s' '{welcome}'\ncat > /dev/null\nexit 0\n"
+                       };
+
+            }
+        }
+
+        /// <summary>
+        /// Stop (<c>SIGSTOP</c>) the process of sshd that serves this connection: the connection stays up,
+        /// the kernel takes what its buffers hold, and nothing is read any more - a peer that hangs, or a
+        /// machine that was suspended.
+        /// </summary>
+        /// <returns>Its process id, for <see cref="KillAsync"/>.</returns>
+        private static async Task<Int32> FreezeAsync(SSHClient Client, CancellationToken CancellationToken)
+        {
+
+            // A command's shell is a child of the very process that serves its connection.
+            var pid                = Int32.Parse((await Client.Execute("echo $PPID", CancellationToken)).StandardOutput.Trim());
+            var (exitCode, _, err) = await WslInterop.RunAsync(["-e", "bash", "-c", $"grep -q '^sshd' /proc/{pid}/comm && kill -STOP {pid}"], CancellationToken);
+
+            Assert.That(exitCode, Is.Zero, $"process {pid} is no sshd, or could not be stopped: {err}");
+
+            return pid;
+
+        }
+
+        /// <summary>
+        /// A stopped process outlives the daemon that started it, and its connection: end it.
+        /// </summary>
+        private static async Task KillAsync(Int32? Pid)
+        {
+            if (Pid is Int32 pid)
+                await WslInterop.RunAsync(["-e", "bash", "-c", $"grep -q '^sshd' /proc/{pid}/comm && kill -KILL {pid}"], CancellationToken.None);
+        }
+
+        #endregion
+
+        #region OurClient_IsDisposedOf_ThoughRealOpenSshServerTakesNothingMore
+
+        /// <summary>
+        /// sshd stops in the middle of an upload, with the connection up: what our client still had to send
+        /// gets nowhere. Disposing of the client ends nevertheless, by cutting the connection off.
+        ///
+        /// <para>
+        /// The second case is the one that waited for ever (Hermod#591): the sends are cancelled once the
+        /// client is being disposed of. Nothing is in flight then that would have to be cut off, its
+        /// DISCONNECT is not sent any more either, and what the cancelled send left in the pipe was written
+        /// without a limit. Cancelled before, the DISCONNECT is stuck in its place, and was cut off always.
+        /// </para>
+        /// </summary>
+        [Test]
+        [CancelAfter(120000)]
+        [TestCase(false, TestName = "OurClient_IsDisposedOf_ThoughRealOpenSshServerTakesNothingMore(sends in flight)")]
+        [TestCase(true,  TestName = "OurClient_IsDisposedOf_ThoughRealOpenSshServerTakesNothingMore(sends cancelled meanwhile)")]
+        public async Task OurClient_IsDisposedOf_ThoughRealOpenSshServerTakesNothingMore(Boolean Cancelled, CancellationToken CancellationToken)
+        {
+
+            // Within each channel's window of 2 MiB, and together more than the buffers of a connection hold:
+            // it is the connection that is full, not a window.
+            const Int32 channels  = 16;
+            const Int32 size      = 1536 * 1024;
+
+            var    daemon = await StartSshdAsync(CancellationToken, ExtraOptions: $"-o MaxSessions={channels + 4}", Subsystems: TakingSubsystems);
+            var    user   = await WhoAsync(CancellationToken);
+            Int32? frozen = null;
+
+            try
+            {
+
+                var client  = await ConnectAsync(daemon, user, CancellationToken);
+                var sinks   = new List<SshMuxChannel>();
+
+                for (var i = 0; i < channels; i++)
+                    sinks.Add(await client.OpenSubsystem(SinkSubsystem, CancellationToken));
+
+                frozen      = await FreezeAsync(client, CancellationToken);
+
+                using var cut  = new CancellationTokenSource();
+                var sends      = sinks.Select(sink => sink.SendDataAsync(new Byte[size], cut.Token).AsTask()).ToArray();
+                var all        = Task.WhenAll(sends);
+
+                Assert.That(await Task.WhenAny(all, Task.Delay(TimeSpan.FromSeconds(3), CancellationToken)), Is.Not.SameAs(all),
+                            "sshd is stopped, and yet everything got away: this tests nothing");
+
+                var watch      = Stopwatch.StartNew();
+                var disposing  = client.DisposeAsync().AsTask();
+
+                // After the two seconds its DISCONNECT has, within the two seconds the send in flight has.
+                if (Cancelled)
+                    cut.CancelAfter(TimeSpan.FromSeconds(3));
+
+                Assert.That(await Task.WhenAny(disposing, Task.Delay(TimeSpan.FromSeconds(20), CancellationToken)), Is.SameAs(disposing),
+                            "disposing of the client did not end within 20 s");
+
+                await disposing;
+
+                TestContext.Out.WriteLine($"disposed of after {watch.Elapsed.TotalSeconds:0.0} s, {sends.Count(send => send.IsCompletedSuccessfully)} of {channels} sends had got away");
+
+                Assert.That(await Task.WhenAny(all, Task.Delay(TimeSpan.FromSeconds(10), CancellationToken)), Is.SameAs(all), "a send outlived its connection");
+                Assert.That(all.IsCompletedSuccessfully,                                                     Is.False,        "a send that got nowhere was reported as sent");
+
+            }
+            finally
+            {
+                await KillAsync(frozen);
+                await StopAsync(daemon);
+            }
+
+        }
+
+        #endregion
+
+        #region OurMessageConnection_Closes_ThoughRealOpenSshServerTakesNothingMore
+
+        /// <summary>
+        /// A message connection over a subsystem of sshd's, which stops in the middle of a message: the
+        /// CLOSE would wait behind that message. It is given up after
+        /// <see cref="SshMessageClientOptions.CloseTimeout"/> without any progress, the message is reported
+        /// as not sent, and the SSH connection, which is the caller's, can be disposed of (Hermod#591).
+        /// </summary>
+        [Test]
+        [CancelAfter(120000)]
+        public async Task OurMessageConnection_Closes_ThoughRealOpenSshServerTakesNothingMore(CancellationToken CancellationToken)
+        {
+
+            var    daemon = await StartSshdAsync(CancellationToken, Subsystems: TakingSubsystems);
+            var    user   = await WhoAsync(CancellationToken);
+            Int32? frozen = null;
+
+            try
+            {
+
+                var ssh         = await ConnectAsync(daemon, user, CancellationToken);
+
+                var client      = new SshMessageClient(new SshMessageClientOptions {
+                                      Host          = "127.0.0.1",
+                                      Connection    = ct => ValueTask.FromResult(ssh),
+                                      Subsystem     = MessagesSubsystem,
+                                      CloseTimeout  = TimeSpan.FromSeconds(2)
+                                  });
+
+                var connection  = await client.ConnectAsync(CancellationToken);
+
+                Assert.That(await connection.SendTextMessage("taken", CancellationToken), Is.EqualTo(SentStatus.Success), $"{connection.CloseInfo}");
+
+                frozen          = await FreezeAsync(ssh, CancellationToken);
+
+                // More than the channel's window of 2 MiB.
+                var sending     = connection.SendBinaryMessage(new Byte[8 * 1024 * 1024], CancellationToken);
+
+                Assert.That(await Task.WhenAny(sending, Task.Delay(TimeSpan.FromSeconds(2), CancellationToken)), Is.Not.SameAs(sending),
+                            $"sshd is stopped, and yet the send ended ({(sending.IsCompletedSuccessfully ? sending.Result : sending.Status)}, {connection.CloseInfo}): this tests nothing");
+
+                var watch       = Stopwatch.StartNew();
+                var closing     = client.Close();
+
+                Assert.That(await Task.WhenAny(closing, Task.Delay(TimeSpan.FromSeconds(20), CancellationToken)), Is.SameAs(closing),
+                            "the close did not end within 20 s");
+
+                await closing;
+
+                TestContext.Out.WriteLine($"closed after {watch.Elapsed.TotalSeconds:0.0} s");
+
+                Assert.That(await sending.WaitAsync(TimeSpan.FromSeconds(10), CancellationToken), Is.EqualTo(SentStatus.FatalError));
+
+                var disposing   = ssh.DisposeAsync().AsTask();
+
+                Assert.That(await Task.WhenAny(disposing, Task.Delay(TimeSpan.FromSeconds(20), CancellationToken)), Is.SameAs(disposing),
+                            "disposing of the SSH connection did not end within 20 s");
+
+                await disposing;
+
+            }
+            finally
+            {
+                await KillAsync(frozen);
                 await StopAsync(daemon);
             }
 
