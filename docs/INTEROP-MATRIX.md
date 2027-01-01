@@ -1,11 +1,11 @@
 # HermodSSH — interoperability matrix
 
 Generated from the interop test run — do not edit by hand.
-Run at 2026-12-31 15:48:26 UTC.
+Run at 2027-01-01 12:27:20 UTC.
 
 ## Summary
 
-**446 passed · 0 failed · 0 not exercised** across 19 peer(s).
+**449 passed · 0 failed · 0 not exercised** across 19 peer(s).
 
 > Every interop test passed.
 
@@ -21,7 +21,7 @@ Run at 2026-12-31 15:48:26 UTC.
 | Host-key verification | ✅ 8 | ✅ 1 | ✅ 2 | ✅ 1 | ✅ 7 | ✅ 5 | – | ✅ 1 | ✅ 1 | ✅ 8 | ✅ 1 | – | ✅ 1 | ✅ 1 | ✅ 8 | – | – | – | ✅ 8 |
 | Key formats (openssh-key-v1, PEM) | – | – | ✅ 1 | – | – | ✅ 18 | ✅ 2 | – | ✅ 1 | – | – | – | – | – | – | – | – | – | – |
 | NETCONF (RFC 6242) | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✅ 2 | – | – | – |
-| Other | – | ✅ 19 | – | – | – | ✅ 6 | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| Other | – | ✅ 19 | – | – | – | ✅ 9 | – | – | – | – | – | – | – | – | – | – | – | – | – |
 | Port forwarding | – | – | – | – | – | ✅ 14 | – | – | – | – | – | – | – | – | – | – | – | – | – |
 | Remote command execution | ✅ 4 | ✅ 2 | ✅ 4 | ✅ 2 | ✅ 2 | ✅ 4 | – | ✅ 2 | ✅ 2 | ✅ 4 | ✅ 3 | – | – | – | ✅ 4 | – | – | – | ✅ 4 |
 | SFTP | ✅ 2 | ✅ 1 | ✅ 1 | ✅ 1 | ✅ 1 | ✅ 9 | – | ✅ 1 | ✅ 1 | ✅ 2 | ✅ 1 | – | – | ✅ 1 | ✅ 2 | – | – | – | ✅ 2 |
@@ -233,6 +233,9 @@ Run at 2026-12-31 15:48:26 UTC.
 - ✅ `WeLoad_SshKeygenKeys_Unencrypted("rsa")` — Key formats (openssh-key-v1, PEM)
 - ✅ `OurClient_AndRealOpenSshServer_TellEachOther_ThatATargetCannotBeReached` — Other
 - ✅ `OurClient_AnswersTheToken_ToRealSshdWithTheToolInItsPamStack` — Other
+- ✅ `OurClient_IsDisposedOf_ThoughRealOpenSshServerTakesNothingMore(sends cancelled meanwhile)` — Other
+- ✅ `OurClient_IsDisposedOf_ThoughRealOpenSshServerTakesNothingMore(sends in flight)` — Other
+- ✅ `OurMessageConnection_Closes_ThoughRealOpenSshServerTakesNothingMore` — Other
 - ✅ `RealSshClient_AndRealSshd_BothWithTheTool` — Other
 - ✅ `RealSshClient_IsRefusedTheAdminConsole_WithoutTheGrant` — Other
 - ✅ `RealSshClient_WithTheToolAsAskpass_SignsInToOurServer(another secret)` — Other
