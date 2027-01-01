@@ -53,11 +53,18 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
         }
 
 
-        #region RealOpenSshClient_LearnsOurRotatedInHostKey
+        #region RealOpenSshClient_LearnsOurRotatedInHostKey(Algorithm)
 
-        [Test]
+        /// <summary>
+        /// Once with keys that have one signature algorithm each, and once with two RSA keys: ssh checks the
+        /// proof of an RSA key with the algorithm of the key exchange, and no other - here the one of the two
+        /// that is not our first choice (Hermod PR #596).
+        /// </summary>
+        /// <param name="Algorithm">The host key algorithm the client insists on.</param>
+        [TestCase("ssh-ed25519")]
+        [TestCase("rsa-sha2-256")]
         [CancelAfter(40000)]
-        public async Task RealOpenSshClient_LearnsOurRotatedInHostKey(CancellationToken CancellationToken)
+        public async Task RealOpenSshClient_LearnsOurRotatedInHostKey(String Algorithm, CancellationToken CancellationToken)
         {
 
             var ssh       = FindOnPathOrSystem("ssh");
@@ -69,8 +76,9 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
             var knownHosts = Path.Combine(Path.GetTempPath(), "hermod_kh_"  + Guid.NewGuid().ToString("N"));
 
             // The key the client already trusts, and the one being rotated in.
-            var currentKey = SshHostKey.GenerateEd25519();
-            var rotatedIn  = SshHostKey.GenerateEcdsa(SshAlgorithmNames.HostKey.EcdsaNistP256);
+            var rsa        = Algorithm != SshAlgorithmNames.HostKey.Ed25519;
+            var currentKey = rsa ? SshHostKey.GenerateRsa(2048) : SshHostKey.GenerateEd25519();
+            var rotatedIn  = rsa ? SshHostKey.GenerateRsa(2048) : SshHostKey.GenerateEcdsa(SshAlgorithmNames.HostKey.EcdsaNistP256);
 
             SshServer? server = null;
 
@@ -95,7 +103,7 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
 
                 // Pre-trust only the current key, so ssh connects strictly and has a base entry to update.
                 await File.WriteAllTextAsync(knownHosts,
-                                             $"[127.0.0.1]:{port} ssh-ed25519 {Convert.ToBase64String(currentKey.PublicKeyBlob)}\n",
+                                             $"[127.0.0.1]:{port} {(rsa ? "ssh-rsa" : "ssh-ed25519")} {Convert.ToBase64String(currentKey.PublicKeyBlob)}\n",
                                              CancellationToken);
 
                 var emptyConf = Path.GetTempFileName();
@@ -106,6 +114,7 @@ namespace org.GraphDefined.Vanaheimr.Hermod.SSH.Tests
                     "-F", emptyConf, "-p", port.ToString(),
                     "-o", "StrictHostKeyChecking=yes", "-o", $"UserKnownHostsFile={knownHosts}",
                     "-o", "UpdateHostKeys=yes",
+                    "-o", $"HostKeyAlgorithms={Algorithm}{(rsa ? "" : "," + SshAlgorithmNames.HostKey.EcdsaNistP256)}",
                     "-i", keyPath, "-o", "IdentitiesOnly=yes",
                     "-o", "PreferredAuthentications=publickey", "-o", "PasswordAuthentication=no",
                     "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
