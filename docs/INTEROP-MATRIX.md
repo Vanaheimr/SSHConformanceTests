@@ -1,11 +1,11 @@
 # HermodSSH — interoperability matrix
 
 Generated from the interop test run — do not edit by hand.
-Run at 2027-01-01 12:27:20 UTC.
+Run at 2027-01-02 11:54:20 UTC.
 
 ## Summary
 
-**449 passed · 0 failed · 0 not exercised** across 19 peer(s).
+**450 passed · 0 failed · 0 not exercised** across 19 peer(s).
 
 > Every interop test passed.
 
@@ -17,7 +17,7 @@ Run at 2027-01-01 12:27:20 UTC.
 | Authentication | ✅ 10 | ✅ 3 | – | – | ✅ 5 | ✅ 4 | – | – | – | ✅ 10 | – | – | – | – | ✅ 10 | – | – | – | ✅ 10 |
 | Certificates | – | ✅ 9 | – | ✅ 5 | – | ✅ 10 | – | – | – | – | – | – | – | – | – | – | – | – | – |
 | Channel requests & flow control | – | – | – | – | – | ✅ 1 | – | – | ✅ 1 | – | – | – | – | – | – | – | – | – | – |
-| Host-key rotation (hostkeys-00) | – | – | – | – | – | ✅ 1 | – | – | – | – | – | – | – | – | – | – | – | – | – |
+| Host-key rotation (hostkeys-00) | – | – | – | – | – | ✅ 2 | – | – | – | – | – | – | – | – | – | – | – | – | – |
 | Host-key verification | ✅ 8 | ✅ 1 | ✅ 2 | ✅ 1 | ✅ 7 | ✅ 5 | – | ✅ 1 | ✅ 1 | ✅ 8 | ✅ 1 | – | ✅ 1 | ✅ 1 | ✅ 8 | – | – | – | ✅ 8 |
 | Key formats (openssh-key-v1, PEM) | – | – | ✅ 1 | – | – | ✅ 18 | ✅ 2 | – | ✅ 1 | – | – | – | – | – | – | – | – | – | – |
 | NETCONF (RFC 6242) | – | – | – | – | – | – | – | – | – | – | – | – | – | – | – | ✅ 2 | – | – | – |
@@ -207,7 +207,8 @@ Run at 2027-01-01 12:27:20 UTC.
 - ✅ `SshKeygenReads_OurCertificate` — Certificates
 - ✅ `WeValidate_SshKeygenSignedCertificate` — Certificates
 - ✅ `OurClient_KeepAlive_IsAnsweredByRealOpenSshServer` — Channel requests & flow control
-- ✅ `RealOpenSshClient_LearnsOurRotatedInHostKey` — Host-key rotation (hostkeys-00)
+- ✅ `RealOpenSshClient_LearnsOurRotatedInHostKey("rsa-sha2-256")` — Host-key rotation (hostkeys-00)
+- ✅ `RealOpenSshClient_LearnsOurRotatedInHostKey("ssh-ed25519")` — Host-key rotation (hostkeys-00)
 - ✅ `OurClient_RecordsAChangedHostKey_AndTellsRealOpenSshServerNothing` — Host-key verification
 - ✅ `OurClient_RecordsTheHostKey_OfRealOpenSshServer(ssh-keyscan)` — Host-key verification
 - ✅ `OurClient_RejectsAWrongOpenSshHostKey` — Host-key verification
