@@ -23,10 +23,10 @@ is kept in [Appendix A](#appendix-a--build-journal-m1m4).
 | Hardening (M9) | ✅ — the version spread runs from OpenSSH 8.9 to the newest upstream release (§0.3) |
 | Demo CLI, benchmarks (M10) | 🔶 — done except NuGet packaging (deferred by decision, §13) |
 
-**Measured 2027-01-01** with Hermod `5b25b00f` and Styx `677bee7a`, on the CI's Debian leg (pull request
-#145): the conformance suite **458 of 458, none skipped** - **449 interop checks against 19 peers**
+**Measured 2027-01-01** with Hermod `8d6ca431` and Styx `a879f9ae`, on the CI's Debian leg (pull request
+#147): the conformance suite **459 of 459, none skipped** - **450 interop checks against 19 peers**
 ([matrix](docs/INTEROP-MATRIX.md), from that run) and the demo-CLI tests. The `windows-latest` leg ran
-**285 of 458** and skipped 173.
+**286 of 459** and skipped 173.
 
 **Measured 2026-11-27** at `3ba88fd` (Hermod `daa99904`): Hermod's whole suite **8095 of 8096** green (the
 one skip is outside SSH: `TOTPVectorTests.RejectsInvalidInput(length-fractional)`, a vector the typed C#
